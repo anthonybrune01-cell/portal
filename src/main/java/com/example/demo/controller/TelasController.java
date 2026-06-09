@@ -1,28 +1,26 @@
 package com.example.demo.controller;
 
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import com.example.demo.entidade.Captura;
 import com.example.demo.entidade.Especie;
 import com.example.demo.entidade.Usuario;
 import com.example.demo.repository.CapturaRepository;
-import com.example.demo.service.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDate;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Controller
+@RequiredArgsConstructor
 public class TelasController {
 
+    private final CapturaRepository capturaRepositorio;
     private Usuario me;
-
-    @Autowired
-    private CapturaRepository capturaRepositorio;
 
     @GetMapping
     public String home() {
@@ -48,7 +46,11 @@ public class TelasController {
         model.addAttribute("especies", List.of(
                 new Especie(1L, "Tilápia"),
                 new Especie(2L, "Tucunaré"),
-                new Especie(3L, "Piau")
+                new Especie(3L, "Piau"),
+                new Especie(4L, "Dourado"),
+                new Especie(5L, "Sardinha"),
+                new Especie(6L, "Cará"),
+                new Especie(7L, "Piranha")
         ));
 
         model.addAttribute("dataAtual", LocalDate.now());

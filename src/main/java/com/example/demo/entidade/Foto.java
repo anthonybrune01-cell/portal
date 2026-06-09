@@ -1,9 +1,14 @@
 package com.example.demo.entidade;
 
-import jakarta.persistence.*;
-import lombok.Data;
-
 import java.sql.Timestamp;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import lombok.Data;
 
 @Entity
 @Data
@@ -17,6 +22,9 @@ public class Foto {
     private String caminhoArquivo;
     private String descricao;
     private Timestamp dataUpload;
+
+    public Foto() {
+    }
 
     public Foto(Long id, Pescaria pescaria, String caminhoArquivo, String descricao, Timestamp dataUpload) {
         this.id = id;

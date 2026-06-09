@@ -1,23 +1,23 @@
 package com.example.demo.controller;
 
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import com.example.demo.entidade.Usuario;
 import com.example.demo.service.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Controller
+@RequiredArgsConstructor
 @RequestMapping(value = "/usuario")
 public class UsuarioController {
 
-    @Autowired
-    private TelasController telas;
-
-    @Autowired
-    UsuarioService service;
+    private final TelasController telas;
+    private final UsuarioService service;
 
     @PostMapping
     public String save(@ModelAttribute Usuario usuario) {

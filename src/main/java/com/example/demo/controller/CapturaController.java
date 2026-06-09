@@ -1,40 +1,48 @@
 package com.example.demo.controller;
 
-import com.example.demo.entidade.Captura;
-import com.example.demo.service.CapturaService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import java.io.IOException;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
+import com.example.demo.entidade.Captura;
+import com.example.demo.service.CapturaService;
+
+import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/capturas")
 public class CapturaController {
 
-    @Autowired
-    private TelasController telas;
-
-    @Autowired
-    private CapturaService capturaService;
+    private final TelasController telas;
+    private final CapturaService capturaService;
 
     @PostMapping("/salvar")
-    public String salvarCaptura(Captura captura) {
-        System.out.println(captura);
-        capturaService.salvar(captura);
-        return "redirect:/painelpescador?nome=" + telas.getMe().getNome();
+    public String salvarCaptura(
+            Captura captura,
+            @RequestParam(value = "pescariaId", required = false) Long pescariaId,
+            @RequestParam(value = "fotos", required = false) MultipartFile[] fotos
+    ) throws IOException {
+        capturaService.salvar(captura, pescariaId, fotos);
+
+        String nome = telas.getMe() != null ? telas.getMe().getNome() : null;
+        if (nome != null && !nome.isEmpty()) {
+            return "redirect:/painelpescador?nome=" + nome;
+        }
+        return "redirect:/painelpescador";
     }
 
-    // Exemplo de Controller em Spring Boot (Java)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> apagarCaptura(@PathVariable Long id) {
-            capturaService.deletar(id);
-            return ResponseEntity.ok().build(); // Retorna 200 OK sem conteúdo
-
+        capturaService.deletar(id);
+        return ResponseEntity.ok().build();
     }
-
 }
+

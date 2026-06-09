@@ -1,13 +1,12 @@
 package com.example.demo.entidade;
 
+import java.sql.Timestamp;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.Data;
-
-import java.sql.Timestamp;
-import java.time.Instant;
 
 @Entity
 @Data
@@ -21,9 +20,12 @@ public class Usuario {
     private String login;
     private String senha;
     private boolean isAdmin;
+    private String role;
+    private String status;
     private Timestamp dataCriacao;
+    private Timestamp lastLogin;
 
-    public Usuario(Long id, String nome, String cpf, String email, String login, String senha, boolean isAdmin, Timestamp dataCriacao) {
+    public Usuario(Long id, String nome, String cpf, String email, String login, String senha, boolean isAdmin, String role, String status, Timestamp dataCriacao) {
         this.id = id;
         this.nome = nome;
         this.cpf = cpf;
@@ -31,6 +33,8 @@ public class Usuario {
         this.login = login;
         this.senha = senha;
         this.isAdmin = isAdmin;
+        this.role = role;
+        this.status = status;
         this.dataCriacao = dataCriacao;
     }
 
@@ -98,5 +102,29 @@ public class Usuario {
 
     public void setDataCriacao(Timestamp dataCriacao) {
         this.dataCriacao = dataCriacao;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public Timestamp getLastLogin() {
+        return lastLogin;
+    }
+
+    public void setLastLogin(Timestamp lastLogin) {
+        this.lastLogin = lastLogin;
     }
 }
