@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Editar Usuário</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          integrity="sha384-OERcA2m2QlXy4xkI96bF2kUuI9F9gI5G9JIGbV0DGLvk1uprbKk9p3C6q5/2Ewc"
+          crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="brand">Painel Admin</div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/admin">Dashboard</a>
+            <a class="nav-link active" href="/admin/usuarios">Usuários</a>
+            <a class="nav-link" href="#">Pedidos</a>
+            <a class="nav-link" href="#">Conteúdo</a>
+            <a class="nav-link" href="#">Configurações</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-header">
+            <div>
+                <h1>Editar Usuário</h1>
+                <p class="text-muted">Atualize as informações do usuário</p>
+            </div>
+            <div class="header-actions">
+                <a href="/admin/usuarios" class="btn btn-secondary btn-sm">Voltar</a>
+            </div>
+        </header>
+
+        <section class="row g-4">
+            <div class="col-xl-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Informações do Usuário</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/usuarios/{id}(id=${usuario.id})}" method="post">
+                            <div class="mb-3">
+                                <label for="nome" class="form-label">Nome</label>
+                                <input type="text" class="form-control" id="nome" name="nome" th:value="${usuario.nome}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" th:value="${usuario.email}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="login" class="form-label">Login</label>
+                                <input type="text" class="form-control" id="login" name="login" th:value="${usuario.login}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="role" class="form-label">Função</label>
+                                <select class="form-control" id="role" name="role" required>
+                                    <option value="USER" th:selected="${usuario.role == 'USER'}">USER</option>
+                                    <option value="ADMIN" th:selected="${usuario.role == 'ADMIN'}">ADMIN</option>
+                                    <option value="SUPORTE" th:selected="${usuario.role == 'SUPORTE'}">SUPORTE</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-control" id="status" name="status" required>
+                                    <option value="Ativa" th:selected="${usuario.status == 'Ativa'}">Ativa</option>
+                                    <option value="Suspensa" th:selected="${usuario.status == 'Suspensa'}">Suspensa</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                                <a href="/admin/usuarios" class="btn btn-secondary">Cancelar</a>
+                                <a href="javascript:void(0)" class="btn btn-danger" onclick="deleteUser()">Deletar Usuário</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4">
+                <div class="card">
+                    <div class="card-header">
+                        Informações Gerais
+                    </div>
+                    <div class="card-body">
+                        <p><strong>ID:</strong> <span th:text="${usuario.id}">-</span></p>
+                        <p><strong>CPF:</strong> <span th:text="${usuario.cpf}">-</span></p>
+                        <p><strong>Data de Criação:</strong> <span th:text="${usuario.dataCriacao}">-</span></p>
+                        <p><strong>Admin:</strong> <span th:text="${usuario.admin ? 'Sim' : 'Não'}">-</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-C6RzsynM9kWLb2Z5r3Dm6VIVwPx4qz6kRlJQ6qp5YvqXcjqLBpEsb7PN5/9Qm4s"
+        crossorigin="anonymous"></script>
+<script th:inline="javascript">
+    function deleteUser() {
+        const userId = /*[[${usuario.id}]]*/ '';
+        if (confirm('Deseja realmente deletar este usuário? Esta ação não pode ser desfeita!')) {
+            fetch('/admin/usuarios/' + userId + '/deletar', { method: 'POST' })
+                .then(() => window.location.href = '/admin')
+                .catch(err => alert('Erro ao deletar usuário: ' + err));
+        }
+    }
+</script>
+</body>
+</html>

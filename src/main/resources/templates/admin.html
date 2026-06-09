@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          integrity="sha384-OERcA2m2QlXy4xkI96bF2kUuI9F9gI5G9JIGbV0DGLvk1uprbKk9p3C6q5/2Ewc"
+          crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="brand">Painel Admin</div>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="/admin">Dashboard</a>
+            <a class="nav-link" href="/admin/usuarios">Usuários</a>
+            <a class="nav-link" href="#">Pedidos</a>
+            <a class="nav-link" href="#">Conteúdo</a>
+            <a class="nav-link" href="#">Configurações</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-header">
+            <div>
+                <h1>Painel Administrativo</h1>
+                <p class="text-muted">Visão geral do sistema com gestão de usuários</p>
+            </div>
+            <div class="header-actions">
+                <form method="get" action="/admin" class="d-flex flex-wrap gap-2 align-items-center">
+                    <input class="form-control form-control-sm" type="search" name="search" placeholder="Buscar por nome, email ou login" th:value="${searchQuery}" />
+                    <select class="form-select form-select-sm" name="status" style="max-width: 150px;">
+                        <option value="all" th:selected="${statusFilter == null or statusFilter == '' or statusFilter == 'all'}">Todos os status</option>
+                        <option value="Ativa" th:selected="${statusFilter == 'Ativa'}">Ativas</option>
+                        <option value="Suspensa" th:selected="${statusFilter == 'Suspensa'}">Suspensas</option>
+                    </select>
+                    <select class="form-select form-select-sm" name="role" style="max-width: 150px;">
+                        <option value="all" th:selected="${roleFilter == null or roleFilter == '' or roleFilter == 'all'}">Todas as funções</option>
+                        <option value="ADMIN" th:selected="${roleFilter == 'ADMIN'}">Admins</option>
+                        <option value="SUPORTE" th:selected="${roleFilter == 'SUPORTE'}">Suporte</option>
+                        <option value="USER" th:selected="${roleFilter == 'USER'}">Usuários</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                    <a href="/admin" class="btn btn-secondary btn-sm">Limpar</a>
+                </form>
+            </div>
+        </header>
+
+        <div th:if="${message}" class="alert alert-info" th:text="${message}"></div>
+
+        <section class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card card-summary h-100">
+                    <div class="card-body">
+                        <small class="text-uppercase text-muted">Usuários</small>
+                        <h2 th:text="${totalUsers}">0</h2>
+                        <span class="badge bg-primary">Total cadastrado</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card card-summary h-100">
+                    <div class="card-body">
+                        <small class="text-uppercase text-muted">Ativos</small>
+                        <h2 th:text="${activeUsers}">0</h2>
+                        <span class="badge bg-success">Acesso liberado</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card card-summary h-100">
+                    <div class="card-body">
+                        <small class="text-uppercase text-muted">Bloqueados</small>
+                        <h2 th:text="${blockedUsers}">0</h2>
+                        <span class="badge bg-warning text-dark">Requer atenção</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card card-summary h-100">
+                    <div class="card-body">
+                        <small class="text-uppercase text-muted">Admins</small>
+                        <h2 th:text="${admins}">0</h2>
+                        <span class="badge bg-info text-dark">Com permissão</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="row g-4">
+            <div class="col-xl-8">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <h5 class="mb-0">Gestão de Usuários</h5>
+                            <small class="text-muted">Mostrando <span th:text="${displayedUsers}">0</span> usuário(s) com os filtros atuais</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/admin/usuarios" class="btn btn-outline-secondary btn-sm">Abrir gestão completa</a>
+                            <a href="/admin" class="btn btn-primary btn-sm">Recarregar</a>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Login</th>
+                                    <th>Nome</th>
+                                    <th>Função</th>
+                                    <th>Status</th>
+                                    <th>Último login</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${userList.isEmpty()}">
+                                    <td colspan="7" class="text-center text-muted py-4">Nenhum usuário encontrado com os filtros selecionados</td>
+                                </tr>
+                                <tr th:each="user : ${userList}">
+                                    <td th:text="${user.id}">1</td>
+                                    <td th:text="${user.login}">login</td>
+                                    <td th:text="${user.nome}">Nome</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:class="${user.role == 'ADMIN' ? 'bg-danger' : (user.role == 'SUPORTE' ? 'bg-info text-dark' : 'bg-secondary')}"
+                                              th:text="${user.role}">USER</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge"
+                                              th:class="${user.status == 'Ativa' ? 'bg-success' : 'bg-secondary'}"
+                                              th:text="${user.status}">Ativa</span>
+                                    </td>
+                                    <td>
+                                        <small th:text="${user.lastLogin != null ? #dates.format(user.lastLogin, 'dd/MM/yyyy HH:mm') : 'Nunca'}">-</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/usuarios/{id}/editar(id=${user.id})}">Editar</a>
+                                            <form th:if="${user.status == 'Ativa'}" th:action="@{/admin/usuarios/{id}/bloquear(id=${user.id})}" method="post" style="display:inline;">
+                                                <button class="btn btn-sm btn-outline-danger" type="submit">Bloquear</button>
+                                            </form>
+                                            <form th:unless="${user.status == 'Ativa'}" th:action="@{/admin/usuarios/{id}/desbloquear(id=${user.id})}" method="post" style="display:inline;">
+                                                <button class="btn btn-sm btn-outline-success" type="submit">Desbloquear</button>
+                                            </form>
+                                            <form th:action="@{/admin/usuarios/{id}/deletar(id=${user.id})}" method="post" style="display:inline;" onsubmit="return confirm('Deseja realmente excluir este usuário?');">
+                                                <button class="btn btn-sm btn-outline-danger" type="submit">Excluir</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Adicionar usuário</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/admin/usuarios" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Nome</label>
+                                <input type="text" class="form-control" name="nome" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Login</label>
+                                <input type="text" class="form-control" name="login" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Senha</label>
+                                <input type="password" class="form-control" name="senha" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">CPF</label>
+                                <input type="text" class="form-control" name="cpf">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Função</label>
+                                <select class="form-select" name="role">
+                                    <option value="USER">USER</option>
+                                    <option value="SUPORTE">SUPORTE</option>
+                                    <option value="ADMIN">ADMIN</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" name="status">
+                                    <option value="Ativa">Ativa</option>
+                                    <option value="Suspensa">Suspensa</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Criar usuário</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Atividades recentes</h5>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item" th:each="activity : ${recentActivities}" th:text="${activity}">Exemplo de atividade</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

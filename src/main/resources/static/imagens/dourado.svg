@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Dourado">
+  <rect width="240" height="160" rx="24" fill="#e8f7ff"/>
+  <path d="M34 88c0-21 16-38 38-38h62c22 0 40 16 40 38v4c0 21-18 38-40 38H72c-22 0-38-17-38-38v-4z" fill="#f5b94a"/>
+  <path d="M112 62c24-17 53-19 80-8 0 0-3 18-13 30-10 12-24 25-41 29-18 4-37 2-50-4 13-10 27-17 35-23 8-6 14-12 14-12l-25-12z" fill="#f3c56f"/>
+  <path d="M56 92c-16 5-25 15-25 29 0 14 12 24 24 24 12 0 24-8 34-18-9-12-20-25-33-35z" fill="#1d4ed8" opacity="0.18"/>
+  <circle cx="96" cy="78" r="4" fill="#0f172a"/>
+  <path d="M52 82l-28 10" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M132 72l24 8" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M148 48l10-14" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+</svg>
