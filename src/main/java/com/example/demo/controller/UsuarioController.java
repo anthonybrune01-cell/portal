@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.entidade.Usuario;
 import com.example.demo.service.UsuarioService;
@@ -20,7 +21,14 @@ public class UsuarioController {
     private final UsuarioService service;
 
     @PostMapping
-    public String save(@ModelAttribute Usuario usuario) {
+    public String save(@ModelAttribute Usuario usuario,
+                       @RequestParam String confirmarSenha,
+                       RedirectAttributes redirectAttributes) {
+
+        if (usuario.getSenha() == null || !usuario.getSenha().equals(confirmarSenha)) {
+            redirectAttributes.addFlashAttribute("erroCadastro", "As senhas não coincidem.");
+            return "redirect:/";
+        }
 
         service.save(usuario);
 

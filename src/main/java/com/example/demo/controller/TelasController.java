@@ -67,7 +67,8 @@ public class TelasController {
         return "historicocapturas";
     }
     @GetMapping("/mapa")
-    public String mapaAreas() {
+    public String mapaAreas(Model model) {
+        model.addAttribute("capturas", capturaRepositorio.findAll());
         return "mapaareas";
     }
     @GetMapping("/normativas")
