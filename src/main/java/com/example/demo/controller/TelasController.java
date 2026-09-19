@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.demo.entidade.Captura;
-import com.example.demo.entidade.Especie;
 import com.example.demo.entidade.Usuario;
 import com.example.demo.repository.CapturaRepository;
+import com.example.demo.repository.EspecieRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 public class TelasController {
 
     private final CapturaRepository capturaRepositorio;
+    private final EspecieRepository especieRepositorio;
     private Usuario me;
 
     @GetMapping
@@ -43,15 +44,7 @@ public class TelasController {
 
     @GetMapping(value = "registrocapitura")
     public String registrocapitura(Model model) {
-        model.addAttribute("especies", List.of(
-                new Especie(1L, "Tilápia"),
-                new Especie(2L, "Tucunaré"),
-                new Especie(3L, "Piau"),
-                new Especie(4L, "Dourado"),
-                new Especie(5L, "Sardinha"),
-                new Especie(6L, "Cará"),
-                new Especie(7L, "Piranha")
-        ));
+        model.addAttribute("especies", especieRepositorio.findAll());
 
         model.addAttribute("dataAtual", LocalDate.now());
         return "registrocapitura";

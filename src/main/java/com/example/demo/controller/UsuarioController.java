@@ -38,16 +38,36 @@ public class UsuarioController {
     @PostMapping("/login")
     public String login(
             @RequestParam String email,
-            @RequestParam String senha) {
+            @RequestParam String senha,
+            @RequestParam(defaultValue = "pescador") String tipoAcesso,
+            RedirectAttributes redirectAttributes) {
 
         boolean valido = service.login(email, senha);
-        telas.setMe(service.findByEmail(email));
+        Usuario usuario = service.findByEmail(email);
 
 
         if (valido) {
-            return "redirect:/painelpescador?nome=" + telas.getMe().getNome();
+            boolean administrador = "ADMIN".equalsIgnoreCase(usuario.getRole());
+            boolean acessoAdmin = "admin".equalsIgnoreCase(tipoAcesso);
+
+            if (acessoAdmin && !administrador) {
+                redirectAttributes.addFlashAttribute("erroLogin", "Este usuário não possui acesso administrativo.");
+                return "redirect:/";
+            }
+
+            if (!acessoAdmin && administrador) {
+                redirectAttributes.addFlashAttribute("erroLogin", "Selecione a opção Administrador para entrar.");
+                return "redirect:/";
+            }
+
+            telas.setMe(usuario);
+            if (administrador) {
+                return "redirect:/admin";
+            }
+            return "redirect:/painelpescador?nome=" + usuario.getNome();
         } else {
-            return "redirect:/login?erro=true";
+            redirectAttributes.addFlashAttribute("erroLogin", "E-mail ou senha inválidos.");
+            return "redirect:/";
 
         }
 

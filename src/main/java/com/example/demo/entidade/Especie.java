@@ -17,6 +17,9 @@ public class Especie {
     private boolean protegida;
     private Double tamanhoMinimo;
 
+    public Especie() {
+    }
+
     public Especie(Long id, String nomeComum) {
         this.id = id;
         this.nomeComum = nomeComum;

@@ -131,6 +131,44 @@
         color:#9bb7ff;
         }
 
+        .access-options{
+        display:grid;
+        grid-template-columns:repeat(2, 1fr);
+        gap:12px;
+        margin-bottom:25px;
+        }
+
+        .access-option{
+        position:relative;
+        }
+
+        .access-option input{
+        position:absolute;
+        opacity:0;
+        }
+
+        .access-option label{
+        display:block;
+        padding:14px 12px;
+        border:2px solid #2f5fb8;
+        border-radius:8px;
+        color:#c9d8ff;
+        text-align:center;
+        cursor:pointer;
+        transition:all 0.3s;
+        }
+
+        .access-option input:checked + label{
+        color:white;
+        background-color:#1351B4;
+        border-color:#FFCD07;
+        }
+
+        .access-option input:focus + label{
+        outline:2px solid #6fa3ff;
+        outline-offset:2px;
+        }
+
         .error-message{
         color:#ffd6d6;
         background-color:#8b1e1e;
@@ -224,6 +262,19 @@
             </div>
 
             <form id="login-form" class="form active" th:action="@{/usuario/login}" method="post">
+
+                <div th:if="${erroLogin}" class="error-message" th:text="${erroLogin}"></div>
+
+                <div class="access-options" aria-label="Tipo de acesso">
+                    <div class="access-option">
+                        <input type="radio" id="acesso-pescador" name="tipoAcesso" value="pescador" checked>
+                        <label for="acesso-pescador">Usuário comum<br><small>Painel do pescador</small></label>
+                    </div>
+                    <div class="access-option">
+                        <input type="radio" id="acesso-admin" name="tipoAcesso" value="admin">
+                        <label for="acesso-admin">Administrador<br><small>Área administrativa</small></label>
+                    </div>
+                </div>
 
                 <div class="form-group">
                     <label for="login-email">E-mail</label>

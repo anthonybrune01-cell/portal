@@ -203,7 +203,46 @@
                     </div>
                 </div>
 
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Cadastrar peixe</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/admin/especies" method="post">
+                            <div class="mb-3">
+                                <label class="form-label" for="nomeComum">Nome comum</label>
+                                <input type="text" class="form-control" id="nomeComum" name="nomeComum" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="nomeCientifico">Nome científico</label>
+                                <input type="text" class="form-control" id="nomeCientifico" name="nomeCientifico">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="tamanhoMinimo">Tamanho mínimo (cm)</label>
+                                <input type="number" class="form-control" id="tamanhoMinimo" name="tamanhoMinimo" min="0" step="0.1">
+                            </div>
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="protegida" name="protegida">
+                                <label class="form-check-label" for="protegida">Espécie protegida</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Cadastrar peixe</button>
+                        </form>
+                    </div>
+                </div>
+
                 <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Peixes cadastrados</h5>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item" th:each="especie : ${especies}">
+                            <strong th:text="${especie.nomeComum}">Peixe</strong>
+                            <small class="d-block text-muted" th:if="${especie.nomeCientifico}" th:text="${especie.nomeCientifico}">Nome científico</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
                     <div class="card-header">
                         <h5 class="mb-0">Atividades recentes</h5>
                     </div>

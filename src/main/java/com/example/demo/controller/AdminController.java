@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.demo.entidade.Especie;
 import com.example.demo.entidade.Usuario;
+import com.example.demo.repository.EspecieRepository;
 import com.example.demo.service.SessionCounterService;
 import com.example.demo.service.UsuarioService;
 
@@ -21,10 +23,14 @@ public class AdminController {
 
     private final SessionCounterService sessionCounterService;
     private final UsuarioService usuarioService;
+    private final EspecieRepository especieRepository;
 
-    public AdminController(SessionCounterService sessionCounterService, UsuarioService usuarioService) {
+    public AdminController(SessionCounterService sessionCounterService,
+                           UsuarioService usuarioService,
+                           EspecieRepository especieRepository) {
         this.sessionCounterService = sessionCounterService;
         this.usuarioService = usuarioService;
+        this.especieRepository = especieRepository;
     }
 
     @GetMapping("/admin")
@@ -49,6 +55,7 @@ public class AdminController {
         model.addAttribute("searchQuery", search);
         model.addAttribute("statusFilter", status);
         model.addAttribute("roleFilter", role);
+        model.addAttribute("especies", especieRepository.findAll());
         model.addAttribute("recentActivities", List.of(
             "Usuário administrador atualizou permissões",
             "Pedido #478 processado com sucesso",
@@ -98,6 +105,18 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("message", e.getMessage());
         }
 
+        return "redirect:/admin";
+    }
+
+    @PostMapping("/admin/especies")
+    public String criarEspecie(@ModelAttribute Especie especie, RedirectAttributes redirectAttributes) {
+        if (especie.getNomeComum() == null || especie.getNomeComum().isBlank()) {
+            redirectAttributes.addFlashAttribute("message", "O nome comum do peixe é obrigatório.");
+            return "redirect:/admin";
+        }
+
+        especieRepository.save(especie);
+        redirectAttributes.addFlashAttribute("message", "Peixe cadastrado com sucesso!");
         return "redirect:/admin";
     }
 
