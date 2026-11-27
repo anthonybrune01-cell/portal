@@ -7,37 +7,47 @@
     <style>
         body {
             margin: 0;
-            background-color: #0f2a3d;
-            font-family: "Segoe UI", sans-serif;
-            color: #e3eef5;
+            background-color: #F4F8F6;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #333;
         }
 
         .container {
-            max-width: 1300px;
+            max-width: 1200px;
             margin: 40px auto;
-            padding: 20px;
+            padding: 30px;
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
         .title {
             font-size: 32px;
             font-weight: 600;
+            color: #1F2A44;
             margin-bottom: 25px;
-            border-bottom: 2px solid #395b75;
+            border-bottom: 2px solid #E0E6ED;
             padding-bottom: 10px;
         }
 
         .card {
-            background-color: #294861;
-            padding: 20px;
-            margin-bottom: 20px;
+            background-color: #FFFFFF;
+            padding: 18px;
+            margin-bottom: 15px;
             border-radius: 8px;
-            border: 1px solid #3d6a85;
+            border: 1px solid #E0E6ED;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
             position: relative;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
         }
 
         .card h3 {
             margin: 0 0 8px 0;
-            color: #ffffff;
+            color: #083D77;
             padding-right: 120px;
             box-sizing: border-box;
         }
@@ -49,19 +59,23 @@
 
         .label {
             display: inline-block;
-            padding: 3px 8px;
-            background-color: #2c6f8e;
-            border-radius: 5px;
+            padding: 4px 10px;
+            background-color: #E3F2FD;
+            color: #1351B4;
+            border-radius: 20px;
             font-size: 12px;
+            font-weight: 600;
             margin-right: 6px;
         }
 
         .release-tag {
-            background-color: #7b3fa3;
+            background-color: #E8F5E9;
+            color: #1E8E3E;
         }
 
         .no-release {
-            background-color: #b23f3f;
+            background-color: #FFEBEE;
+            color: #D32F2F;
         }
 
         /* Estilos do Botão de Apagar */
@@ -70,8 +84,8 @@
             top: 20px;
             right: 20px;
             padding: 8px 15px;
-            background-color: #d9534f;
-            color: white;
+            background-color: #FFCD07;
+            color: #000;
             border: none;
             border-radius: 5px;
             cursor: pointer;
@@ -81,7 +95,23 @@
         }
 
         .delete-button:hover {
-            background-color: #c9302c;
+            background-color: #e6b800;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+
+            .card h3 {
+                padding-right: 0;
+            }
+
+            .delete-button {
+                position: static;
+                margin-bottom: 15px;
+            }
         }
     </style>
 </head>
