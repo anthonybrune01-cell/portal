@@ -109,13 +109,15 @@
         var estilo = estiloPorTipo[area.tipo] || estiloPorTipo.PERMITIDA;
         var rotulo = rotuloPorTipo[area.tipo] || 'Área de pesca';
 
-        L.polygon(area.pontos, estilo)
+        // O popup do polígono consome o clique; selecione o pin diretamente nesta camada.
+        L.polygon(area.pontos, Object.assign({}, estilo, { bubblingMouseEvents: false }))
             .addTo(map)
             .bindPopup(
                 '<b>' + escapar(rotulo) + '</b><br>' +
                 escapar(area.nome) +
                 (area.descricao ? '<br><span>' + escapar(area.descricao) + '</span>' : '')
-            );
+            )
+            .on('click', selecionarLocal);
     });
 
     // ======================
@@ -181,7 +183,7 @@
 
     pinsLocais.forEach(desenharPinLocal);
 
-    map.on('click', function (evento) {
+    function selecionarLocal(evento) {
         localSelecionado = evento.latlng;
 
         // move o ponto provisório em vez de empilhar marcadores
@@ -207,7 +209,9 @@
 
         botaoAdicionar.disabled = false;
         limparAviso();
-    });
+    }
+
+    map.on('click', selecionarLocal);
 
     nomeInput.addEventListener('input', limparAviso);
 
