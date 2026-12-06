@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<body>
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Portal da Pesca'">Portal da Pesca</title>
+    <meta name="description" content="Portal da Pesca — diário do pescador, capturas, áreas e normativas.">
+    <link rel="preload" th:href="@{/fonts/fraunces-latin.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" th:href="@{/fonts/inter-latin.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<head th:fragment="headMap(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Portal da Pesca'">Portal da Pesca</title>
+    <meta name="description" content="Portal da Pesca — diário do pescador, capturas, áreas e normativas.">
+    <link rel="preload" th:href="@{/fonts/fraunces-latin.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" th:href="@{/fonts/inter-latin.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<a th:fragment="brand" class="brand" th:href="@{/painelpescador(nome=${me != null and me.nome != null ? me.nome : 'Visitante'})}">
+    <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12c3-4 7-6 11.5-5.5 2.6.3 4.7 1.7 6 3.5-1.3 1.8-3.4 3.2-6 3.5C11 14 7 12 4 12Z"/>
+            <path d="M4 12 1.5 9v6L4 12Z"/>
+            <circle cx="16.2" cy="10.8" r=".85" fill="currentColor" stroke="none"/>
+        </svg>
+    </span>
+    <span class="brand__text">
+        <strong>Portal da Pesca</strong>
+        <small>Diário do Pescador</small>
+    </span>
+</a>
+
+<header th:fragment="topbar(active)" class="topbar">
+    <div class="topbar__inner">
+        <a th:replace="~{fragments/layout :: brand}"></a>
+
+        <button class="icon-btn nav-toggle" type="button" data-nav-toggle
+                aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+        </button>
+
+        <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
+            <a th:href="@{/painelpescador(nome=${me != null and me.nome != null ? me.nome : 'Visitante'})}"
+               th:classappend="${active == 'painel' ? 'is-active' : ''}">Painel</a>
+            <a th:href="@{/registrocapitura}" th:classappend="${active == 'registro' ? 'is-active' : ''}">Registrar</a>
+            <a th:href="@{/historico-capturas}" th:classappend="${active == 'historico' ? 'is-active' : ''}">Histórico</a>
+            <a th:href="@{/mapa}" th:classappend="${active == 'mapa' ? 'is-active' : ''}">Mapa</a>
+            <a th:href="@{/normativas}" th:classappend="${active == 'normativas' ? 'is-active' : ''}">Normativas</a>
+            <a th:href="@{/perfil}" th:classappend="${active == 'perfil' ? 'is-active' : ''}">Perfil</a>
+            <a th:if="${isAdmin}" th:href="@{/admin}" th:classappend="${active == 'admin' ? 'is-active' : ''}">Admin</a>
+        </nav>
+
+        <div class="topbar__user" th:if="${me != null}">
+            <span class="avatar" th:text="${me.nome != null and !me.nome.isEmpty() ? #strings.substring(me.nome, 0, 1) : 'P'}">P</span>
+            <span class="topbar__user-text">
+                <strong th:text="${me.nome != null ? me.nome : 'Pescador'}">Pescador</strong>
+                <small th:text="${me.role != null ? me.role : 'USER'}">USER</small>
+            </span>
+        </div>
+        <a th:if="${me == null}" class="btn btn--sm btn--primary" th:href="@{/}">Entrar</a>
+    </div>
+</header>
+
+<nav th:fragment="adminSubnav(active)" class="admin-subnav" aria-label="Administração">
+    <a th:href="@{/admin}" th:classappend="${active == 'dashboard' ? 'is-active' : ''}">Visão geral</a>
+    <a th:href="@{/admin/usuarios}" th:classappend="${active == 'usuarios' ? 'is-active' : ''}">Usuários</a>
+</nav>
+
+<div th:fragment="flash" class="flash-stack" aria-live="polite">
+    <div th:if="${message}" class="alert alert--info" data-flash th:text="${message}">Mensagem</div>
+</div>
+
+<footer th:fragment="footer" class="site-footer">
+    <p><strong>Portal da Pesca</strong> · Diário do Pescador</p>
+    <p class="muted">Projeto acadêmico · dados de demonstração</p>
+</footer>
+
+</body>
+</html>

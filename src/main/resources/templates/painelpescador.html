@@ -1,321 +1,145 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel do Pescador - Confirmações e Alertas</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Segoe UI", Arial, sans-serif;
-        }
-
-        body {
-            background-color: #F4F8F6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            display: flex;
-            max-width: 1200px;
-            width: 100%;
-            background-color: #FFFFFF;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        /* SIDEBAR */
-
-        .sidebar {
-            flex: 0 0 280px;
-            background: linear-gradient(180deg, #1351B4 0%, #083D77 100%);
-            color: #FFFFFF;
-            padding: 30px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar h1 {
-            font-size: 1.5rem;
-            margin-bottom: 25px;
-            font-weight: 600;
-        }
-
-        .user-info {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .user-avatar {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background-color: #FFFFFF22;
-            margin: 0 auto 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-        }
-
-        .user-name {
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
-
-        .user-id {
-            font-size: 0.85rem;
-            opacity: 0.8;
-        }
-
-        .nav-menu {
-            list-style: none;
-            margin-top: 20px;
-        }
-
-        .nav-menu li {
-            margin-bottom: 8px;
-        }
-
-        .nav-menu a {
-            display: block;
-            padding: 10px 12px;
-            color: #FFFFFF;
-            text-decoration: none;
-            border-radius: 6px;
-            transition: 0.3s;
-        }
-
-        .nav-menu a:hover,
-        .nav-menu a.active {
-            background-color: #FFFFFF22;
-        }
-
-        .quick-actions {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .btn {
-            padding: 10px;
-            background-color: #FFCD07;
-            color: #000;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: center;
-            text-decoration: none;
-            transition: 0.3s;
-        }
-
-        .btn:hover {
-            background-color: #e6b800;
-        }
-
-        /* MAIN CONTENT */
-
-        .main-content {
-            flex: 1;
-            padding: 30px;
-            background-color: #F8FAFC;
-        }
-
-        .content-header {
-            margin-bottom: 25px;
-            border-bottom: 2px solid #E0E6ED;
-            padding-bottom: 10px;
-        }
-
-        .content-header h2 {
-            color: #1F2A44;
-        }
-
-        .section-title {
-            font-size: 1.2rem;
-            margin-bottom: 15px;
-            color: #083D77;
-        }
-
-        .alert-card, .confirmation-card {
-            background-color: #FFFFFF;
-            border-radius: 8px;
-            padding: 18px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-            transition: 0.2s;
-        }
-
-        .alert-card:hover, .confirmation-card:hover {
-            transform: translateY(-3px);
-        }
-
-        .alert-header, .confirmation-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-
-        .alert-title, .confirmation-title {
-            font-weight: 600;
-            color: #1F2A44;
-        }
-
-        .alert-date, .confirmation-date {
-            font-size: 0.8rem;
-            color: #777;
-        }
-
-        .alert-content, .confirmation-content {
-            margin-bottom: 10px;
-            color: #333;
-        }
-
-        .alert-type, .confirmation-status {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
-        /* TAGS */
-
-        .weather-alert {
-            background-color: #E3F2FD;
-            color: #1351B4;
-        }
-
-        .regulation-alert {
-            background-color: #FFF8E1;
-            color: #F9A825;
-        }
-
-        .species-alert {
-            background-color: #E8F5E9;
-            color: #1E8E3E;
-        }
-
-        .status-approved {
-            background-color: #E8F5E9;
-            color: #1E8E3E;
-        }
-
-        .status-pending {
-            background-color: #FFF8E1;
-            color: #F9A825;
-        }
-
-        .status-rejected {
-            background-color: #FFEBEE;
-            color: #D32F2F;
-        }
-
-        @media (max-width: 900px) {
-            .container {
-                flex-direction: column;
-            }
-
-            .sidebar {
-                flex: 1;
-            }
-        }
-
-    </style>
-</head>
+<head th:replace="~{fragments/layout :: head('Painel')}"></head>
 
 <body>
 
-<div class="container">
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<header th:replace="~{fragments/layout :: topbar('painel')}"></header>
 
-    <div class="sidebar">
-        <h1>Painel do Pescador</h1>
+<main class="page" id="conteudo">
 
-        <div class="user-info">
-            <div class="user-avatar">🎣</div>
-            <div class="user-name" th:text="${nome}">Nome</div>
-            <div class="user-id">Registro: PS-2023-04567</div>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Painel do pescador</p>
+            <h1>Olá, <em th:text="${nome}">Pescador</em>.</h1>
+            <p class="lead">Aqui estão os avisos, confirmações e atalhos do seu diário de pesca.</p>
         </div>
-
-        <ul class="nav-menu">
-            <li><a href="#" class="active">Alertas e Confirmações</a></li>
-            <li><a href="#">Registrar Nova Captura</a></li>
-            <li><a href="/historico-capturas">Histórico de Capturas</a></li>
-            <li><a th:href="@{/mapa}">Mapa de Áreas de Pesca</a>
-            <li><a th:href="@{/normativas}">Normativas e Regulamentos</a>
-            <li><a th:href="@{/perfil}">Perfil e Configurações</a>
-        </ul>
-
-        <div class="quick-actions">
-            <a href="/registrocapitura" class="btn">Registrar Captura</a>
+        <div class="page-head__actions">
+            <a class="btn btn--primary" th:href="@{/registrocapitura}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Registrar captura
+            </a>
+            <a class="btn btn--ghost" th:href="@{/mapa}">Ver mapa</a>
         </div>
     </div>
 
-    <div class="main-content">
+    <div class="quick-grid">
+        <a class="quick-card" th:href="@{/registrocapitura}">
+            <span class="quick-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12c3-4 7-6 11.5-5.5 2.6.3 4.7 1.7 6 3.5-1.3 1.8-3.4 3.2-6 3.5C11 14 7 12 4 12Z"/>
+                    <path d="M4 12 1.5 9v6L4 12Z"/>
+                </svg>
+            </span>
+            <span class="quick-card__text">
+                <strong>Nova captura</strong>
+                <small>Fotos, peso, local e isca</small>
+            </span>
+        </a>
 
-        <div class="content-header">
-            <h2>Alertas e Confirmações</h2>
-        </div>
+        <a class="quick-card" th:href="@{/historico-capturas}">
+            <span class="quick-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6h18M3 12h18M3 18h12"/>
+                </svg>
+            </span>
+            <span class="quick-card__text">
+                <strong>Histórico</strong>
+                <small>Reveja tudo que já registrou</small>
+            </span>
+        </a>
 
-        <h3 class="section-title">Alertas Recentes</h3>
-
-        <div class="alert-card">
-            <div class="alert-header">
-                <div class="alert-title">Alerta Meteorológico</div>
-                <div class="alert-date">15/10/2023</div>
-            </div>
-            <div class="alert-content">
-                Previsão de tempestade forte na região do Rio Paraná.
-            </div>
-            <span class="alert-type weather-alert">CLIMA</span>
-        </div>
-
-        <div class="alert-card">
-            <div class="alert-header">
-                <div class="alert-title">Espécie Protegida</div>
-                <div class="alert-date">14/10/2023</div>
-            </div>
-            <div class="alert-content">
-                Captura identificada como espécie ameaçada.
-            </div>
-            <span class="alert-type species-alert">ESPÉCIE</span>
-        </div>
-        <div class="alert-card">
-            <div class="alert-header">
-                <div class="alert-title">Área de Preservação</div>
-                <div class="alert-date">20/12/2024</div>
-            </div>
-            <div class="alert-content">
-                Nova área de preservação estabelecida no Rio Iguaçu. Verifique o mapa atualizado.
-            </div>
-            <span class="alert-type species-alert">REGULAMENTO</span>
-        </div>
-
-        <h3 class="section-title">Confirmações</h3>
-
-        <div class="confirmation-card">
-            <div class="confirmation-header">
-                <div class="confirmation-title">Registro #04521</div>
-                <div class="confirmation-date">13/10/2023</div>
-            </div>
-            <div class="confirmation-content">
-                Registro aprovado conforme normas vigentes.
-            </div>
-            <span class="confirmation-status status-approved">APROVADO</span>
-        </div>
-
+        <a class="quick-card" th:href="@{/normativas}">
+            <span class="quick-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/>
+                    <path d="M8 12h8M8 16h5"/>
+                </svg>
+            </span>
+            <span class="quick-card__text">
+                <strong>Normativas</strong>
+                <small>Defeso, tamanhos e áreas</small>
+            </span>
+        </a>
     </div>
-</div>
 
+    <div class="dashboard-grid">
+
+        <div>
+            <div class="section-head">
+                <h2>Alertas recentes</h2>
+                <span class="badge badge--warning">3 avisos</span>
+            </div>
+
+            <article class="alert-card alert-card--weather">
+                <div class="alert-card__head">
+                    <h3 class="alert-card__title">Alerta meteorológico</h3>
+                    <span class="alert-card__date">15/10/2023</span>
+                </div>
+                <p class="alert-card__body">Previsão de tempestade forte na região do Rio Paraná.</p>
+                <span class="badge badge--info">Clima</span>
+            </article>
+
+            <article class="alert-card alert-card--species">
+                <div class="alert-card__head">
+                    <h3 class="alert-card__title">Espécie protegida</h3>
+                    <span class="alert-card__date">14/10/2023</span>
+                </div>
+                <p class="alert-card__body">Captura identificada como espécie ameaçada. Solte o exemplar e registre a ocorrência.</p>
+                <span class="badge badge--success">Espécie</span>
+            </article>
+
+            <article class="alert-card alert-card--regulation">
+                <div class="alert-card__head">
+                    <h3 class="alert-card__title">Área de preservação</h3>
+                    <span class="alert-card__date">20/12/2024</span>
+                </div>
+                <p class="alert-card__body">Nova área de preservação estabelecida no Rio Iguaçu. Verifique o mapa atualizado.</p>
+                <span class="badge badge--warning">Regulamento</span>
+            </article>
+
+            <div class="section-head">
+                <h2>Confirmações</h2>
+            </div>
+
+            <article class="confirm-card">
+                <div class="alert-card__head">
+                    <h3 class="alert-card__title">Registro #04521</h3>
+                    <span class="alert-card__date">13/10/2023</span>
+                </div>
+                <p class="alert-card__body">Registro aprovado conforme as normas vigentes.</p>
+                <span class="badge badge--success">Aprovado</span>
+            </article>
+        </div>
+
+        <aside class="card profile-card">
+            <div class="profile-card__avatar"
+                 th:text="${me != null and me.nome != null and !me.nome.isEmpty() ? #strings.substring(me.nome, 0, 1) : (nome != null and !nome.isEmpty() ? #strings.substring(nome, 0, 1) : 'P')}">P</div>
+            <h2 th:text="${nome}">Pescador</h2>
+            <p class="profile-card__meta">Diário do Pescador</p>
+
+            <p class="badge badge--role mt-16"
+               th:text="${me != null and me.role != null ? me.role : 'PESCADOR'}">PESCADOR</p>
+
+            <div class="btn-row mt-24">
+                <a class="btn btn--secondary btn--sm" th:href="@{/perfil}">Meu perfil</a>
+                <a class="btn btn--ghost btn--sm" th:href="@{/historico-capturas}">Histórico</a>
+            </div>
+        </aside>
+    </div>
+
+    <section class="card tip-card mt-24">
+        <p class="eyebrow">Dica do diário</p>
+        <h3>Fotografe a soltura</h3>
+        <p>Além do peixe, registre o momento da soltura. Isso ajuda a comprovar a prática do pesque-e-solte e mantém o histórico mais completo.</p>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

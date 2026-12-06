@@ -21,7 +21,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/capturas")
 public class CapturaController {
 
-    private final TelasController telas;
     private final CapturaService capturaService;
 
     @PostMapping("/salvar")
@@ -32,10 +31,6 @@ public class CapturaController {
     ) throws IOException {
         capturaService.salvar(captura, pescariaId, fotos);
 
-        String nome = telas.getMe() != null ? telas.getMe().getNome() : null;
-        if (nome != null && !nome.isEmpty()) {
-            return "redirect:/painelpescador?nome=" + nome;
-        }
         return "redirect:/painelpescador";
     }
 

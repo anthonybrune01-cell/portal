@@ -1,239 +1,134 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Histórico de Capturas</title>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Histórico de capturas')}"></head>
 
-    <style>
-        body {
-            margin: 0;
-            background-color: #F4F8F6;
-            font-family: "Segoe UI", Arial, sans-serif;
-            color: #333;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 30px;
-            background-color: #FFFFFF;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        .title {
-            font-size: 32px;
-            font-weight: 600;
-            color: #1F2A44;
-            margin-bottom: 25px;
-            border-bottom: 2px solid #E0E6ED;
-            padding-bottom: 10px;
-        }
-
-        .card {
-            background-color: #FFFFFF;
-            padding: 18px;
-            margin-bottom: 15px;
-            border-radius: 8px;
-            border: 1px solid #E0E6ED;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-            position: relative;
-            transition: 0.2s;
-        }
-
-        .card:hover {
-            transform: translateY(-3px);
-        }
-
-        .card h3 {
-            margin: 0 0 8px 0;
-            color: #083D77;
-            padding-right: 120px;
-            box-sizing: border-box;
-        }
-
-        .info-line {
-            margin: 4px 0;
-            font-size: 15px;
-        }
-
-        .label {
-            display: inline-block;
-            padding: 4px 10px;
-            background-color: #E3F2FD;
-            color: #1351B4;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-right: 6px;
-        }
-
-        .release-tag {
-            background-color: #E8F5E9;
-            color: #1E8E3E;
-        }
-
-        .no-release {
-            background-color: #FFEBEE;
-            color: #D32F2F;
-        }
-
-        /* Estilos do Botão de Apagar */
-        .delete-button {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            padding: 8px 15px;
-            background-color: #FFCD07;
-            color: #000;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background-color 0.3s ease;
-        }
-
-        .delete-button:hover {
-            background-color: #e6b800;
-        }
-
-        @media (max-width: 900px) {
-            .container {
-                margin: 20px;
-                padding: 20px;
-            }
-
-            .card h3 {
-                padding-right: 0;
-            }
-
-            .delete-button {
-                position: static;
-                margin-bottom: 15px;
-            }
-        }
-    </style>
-</head>
 <body>
 
-<div class="container">
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<header th:replace="~{fragments/layout :: topbar('historico')}"></header>
 
-    <div class="title">Histórico de Capturas</div>
+<main class="page" id="conteudo">
 
-    <div th:if="${capturas.isEmpty()}">
-        <p>Nenhuma captura registrada.</p>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Diário do Pescador</p>
+            <h1>Histórico de <em>capturas</em></h1>
+            <p class="lead">
+                <span th:text="${#lists.size(capturas)}">0</span>
+                <span th:text="${#lists.size(capturas) == 1 ? 'captura registrada' : 'capturas registradas'}">capturas registradas</span>
+                no seu diário.
+            </p>
+        </div>
+        <div class="page-head__actions">
+            <a class="btn btn--primary" th:href="@{/registrocapitura}">Nova captura</a>
+            <a class="btn btn--ghost" th:href="@{/painelpescador}">Voltar ao painel</a>
+        </div>
     </div>
 
-    <div th:each="c : ${capturas}" class="card" th:id="'capture-' + ${c.id}">
-        <button
-                th:attr="onclick=|deleteCapture('${c.id}')|"
-                class="delete-button"
-        >
-            Apagar Captura
-        </button>
+    <div th:if="${#lists.isEmpty(capturas)}" class="empty-state">
+        <h2>Seu diário está em branco</h2>
+        <p>Registre a primeira captura para começar a acompanhar seu histórico.</p>
+        <a class="btn btn--primary mt-16" th:href="@{/registrocapitura}">Registrar primeira captura</a>
+    </div>
 
-        <h3 th:text="${c.especie?.nome ?: 'Espécie Não Definida'}">
-            Nome da espécie
-        </h3>
+    <div th:unless="${#lists.isEmpty(capturas)}" class="capture-grid">
 
-        <div class="info-line">
-            <span class="label">Quantidade</span>
-            <span th:text="${c.quantidade}"></span>
-        </div>
+        <article class="capture-card" th:each="c : ${capturas}" th:id="'capture-' + ${c.id}">
+            <div class="capture-card__head">
+                <div>
+                    <h2 th:text="${c.especie != null and c.especie.nome != null ? c.especie.nome : 'Espécie não definida'}">Espécie</h2>
+                    <p th:text="'Registro #' + ${c.id}">Registro</p>
+                </div>
+                <span class="badge badge--success" th:if="${c.soltura}">Solto</span>
+                <span class="badge badge--neutral" th:unless="${c.soltura}">Retido</span>
+            </div>
 
-        <div class="info-line">
-            <span class="label">Peso Total</span>
-            <span th:text="${c.pesoTotal + ' kg'}"></span>
-        </div>
+            <div class="capture-facts">
+                <div class="fact">
+                    <span class="fact__label">Quantidade</span>
+                    <span class="fact__value" th:text="${c.quantidade}">0</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Peso total</span>
+                    <span class="fact__value" th:text="${c.pesoTotal != null ? c.pesoTotal + ' kg' : '—'}">—</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Tamanho médio</span>
+                    <span class="fact__value" th:text="${c.tamanhoMedio != null ? c.tamanhoMedio + ' cm' : '—'}">—</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Método</span>
+                    <span class="fact__value" th:text="${c.metodo}">—</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Local</span>
+                    <span class="fact__value" th:text="${c.local}">—</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Isca</span>
+                    <span class="fact__value" th:text="${c.isca}">—</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Data</span>
+                    <span class="fact__value" th:text="${c.data}">—</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Hora</span>
+                    <span class="fact__value" th:text="${c.hora}">—</span>
+                </div>
+            </div>
 
-        <div class="info-line">
-            <span class="label">Tamanho Médio</span>
-            <span th:text="${c.tamanhoMedio + ' cm'}"></span>
-        </div>
+            <p class="capture-card__note"
+               th:if="${c.observacoes != null and !c.observacoes.isBlank()}"
+               th:text="${c.observacoes}">Observações</p>
 
-        <div class="info-line">
-            <span class="label">Local</span>
-            <span th:text="${c.local}"></span>
-        </div>
-
-        <div class="info-line">
-            <span class="label">Data</span>
-            <span th:text="${c.data}"></span>
-
-            <span class="label">Hora</span>
-            <span th:text="${c.hora}"></span>
-        </div>
-
-        <div class="info-line">
-            <span class="label">Método</span>
-            <span th:text="${c.metodo}"></span>
-        </div>
-
-        <div class="info-line">
-            <span class="label">Isca</span>
-            <span th:text="${c.isca}"></span>
-        </div>
-
-        <div class="info-line">
-            <span th:classappend="${c.soltura} ? 'release-tag' : 'no-release'"
-                  class="label">
-                <span th:text="${c.soltura ? 'Solto' : 'Retido'}"></span>
-        </div>
-
-        <div class="info-line" th:if="${c.observacoes != null and c.observacoes.trim() != ''}">
-            <span class="label">Observações</span>
-            <span th:text="${c.observacoes}"></span>
-        </div>
+            <div class="btn-row mt-16">
+                <button type="button" class="btn btn--danger btn--sm"
+                        th:attr="onclick=|deleteCapture('${c.id}')|">Apagar captura</button>
+            </div>
+        </article>
 
     </div>
 
-</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 
 <script th:inline="javascript">
     /*<![CDATA[*/
 
     function deleteCapture(captureId) {
         if (!confirm("Tem certeza que deseja apagar a captura " + captureId + "? Esta ação é irreversível.")) {
-            return; // Interrompe se o usuário cancelar
+            return;
         }
 
-        // Define o endpoint para a requisição DELETE
         const url = '/capturas/' + captureId;
 
-        fetch(url, {
-            method: 'DELETE' // Define o método como DELETE
-        })
-        .then(response => {
-            // Verifica o status da resposta
-            if (response.ok) {
-                // A exclusão foi bem-sucedida (status 200-299)
-                alert('Captura apagada com sucesso!');
-
-                // Opcional: Remover o card da tela sem recarregar a página
-                const card = document.getElementById('capture-' + captureId);
-                if (card) {
-                    card.remove();
+        fetch(url, { method: 'DELETE' })
+            .then(response => {
+                if (response.ok) {
+                    alert('Captura apagada com sucesso!');
+                    const card = document.getElementById('capture-' + captureId);
+                    if (card) {
+                        card.remove();
+                    } else {
+                        window.location.reload();
+                    }
+                } else if (response.status === 404) {
+                    alert('Erro: a captura não foi encontrada (404).');
                 } else {
-                    // Se a remoção falhar, recarrega a página para garantir a atualização
-                    window.location.reload();
+                    alert('Erro ao apagar a captura. Status: ' + response.status);
                 }
-            } else if (response.status === 404) {
-                 alert('Erro: A captura não foi encontrada (404).');
-            } else {
-                // Outros erros do servidor
-                alert('Erro ao apagar a captura. Status: ' + response.status);
-            }
-        })
-        .catch(error => {
-            // Erro de rede ou na requisição
-            console.error('Erro na requisição DELETE:', error);
-            alert('Erro de comunicação com o servidor.');
-        });
+            })
+            .catch(error => {
+                console.error('Erro na requisição DELETE:', error);
+                alert('Erro de comunicação com o servidor.');
+            });
     }
 
     /*]]>*/
 </script>
 
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

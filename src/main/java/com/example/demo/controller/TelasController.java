@@ -29,8 +29,16 @@ public class TelasController {
     }
 
     @GetMapping(value = "/painelpescador")
-    public String painelpescador(Model model, @RequestParam String nome) {
+    public String painelpescador(Model model, @RequestParam(required = false) String nome) {
+        Usuario usuario = getMe();
+        if (usuario != null && usuario.getNome() != null && !usuario.getNome().isBlank()) {
+            nome = usuario.getNome();
+        }
+        if (nome == null || nome.isBlank()) {
+            nome = "Visitante";
+        }
         model.addAttribute("nome", nome);
+        model.addAttribute("usuario", usuario);
         return "painelpescador";
     }
 

@@ -1,363 +1,178 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal da Pesca - Login/Cadastro</title>
+<head th:replace="~{fragments/layout :: head('Entrar')}"></head>
 
-    <style>
-        *{
-        margin:0;
-        padding:0;
-        box-sizing:border-box;
-        font-family: 'Inter', sans-serif;
-        }
+<body class="auth">
 
-        body{
-        background-color:#F4F8F6;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        min-height:100vh;
-        padding:20px;
-        }
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
-        .container{
-        display:flex;
-        max-width:1000px;
-        width:100%;
-        background-color:#1351B4;
-        border-radius:15px;
-        }
+<div class="auth-shell">
 
-        .welcome-section{
-        flex:1;
-        background-color:#1351B4;
-        color:white;
-        padding:40px;
-        display:flex;
-        flex-direction:column;
-        justify-content:center;
-        border-right:4px solid #083D77;
-        border-radius:15px 0 0 15px;
-        }
+    <section class="auth-hero">
+        <a th:replace="~{fragments/layout :: brand}"></a>
 
-        .welcome-section h1{
-        font-size:2.2rem;
-        margin-bottom:20px;
-        color:white;
-        letter-spacing:1px;
-        }
+        <div class="auth-hero__body">
+            <p class="eyebrow">Diário do Pescador</p>
+            <h1>O rio guarda<br><em>histórias</em>.<br>Registre as suas.</h1>
+            <p class="auth-hero__lead">
+                Um portal para pescadores acompanharem capturas, áreas de pesca e as
+                normativas que protegem os nossos rios.
+            </p>
 
-        .welcome-section p{
-        font-size:1rem;
-        line-height:1.6;
-        margin-bottom:15px;
-        }
-
-        .form-section{
-        flex:1;
-        padding:40px;
-        background-color:#0B3A8A;
-        border-radius:0 15px 15px 0;
-        }
-
-        .tabs{
-        display:flex;
-        margin-bottom:30px;
-        border-bottom:3px solid #2f5fb8;
-        }
-
-        .tab{
-        padding:12px 25px;
-        cursor:pointer;
-        font-weight:600;
-        color:#c9d8ff;
-        background-color:#083D77;
-        border:2px solid #2f5fb8;
-        border-bottom:none;
-        margin-right:5px;
-        transition:all 0.3s;
-        border-radius:8px 8px 0 0;
-        }
-
-        .tab.active{
-        color:white;
-        background-color:#0B3A8A;
-        border:2px solid #2f5fb8;
-        border-bottom:2px solid #0B3A8A;
-        position:relative;
-        top:3px;
-        }
-
-        .form{
-        display:none;
-        }
-
-        .form.active{
-        display:block;
-        }
-
-        .form-group{
-        margin-bottom:25px;
-        }
-
-        .form-group label{
-        display:block;
-        margin-bottom:10px;
-        font-weight:600;
-        color:white;
-        font-size:1.1rem;
-        }
-
-        .form-group input{
-        width:100%;
-        padding:14px;
-        border:3px solid #2f5fb8;
-        background-color:#083D77;
-        color:white;
-        font-size:1rem;
-        transition:all 0.3s;
-        border-radius:8px;
-        }
-
-        .form-group input:focus{
-        border-color:#6fa3ff;
-        outline:none;
-        background-color:#0B3A8A;
-        }
-
-        .form-group input::placeholder{
-        color:#9bb7ff;
-        }
-
-        .access-options{
-        display:grid;
-        grid-template-columns:repeat(2, 1fr);
-        gap:12px;
-        margin-bottom:25px;
-        }
-
-        .access-option{
-        position:relative;
-        }
-
-        .access-option input{
-        position:absolute;
-        opacity:0;
-        }
-
-        .access-option label{
-        display:block;
-        padding:14px 12px;
-        border:2px solid #2f5fb8;
-        border-radius:8px;
-        color:#c9d8ff;
-        text-align:center;
-        cursor:pointer;
-        transition:all 0.3s;
-        }
-
-        .access-option input:checked + label{
-        color:white;
-        background-color:#1351B4;
-        border-color:#FFCD07;
-        }
-
-        .access-option input:focus + label{
-        outline:2px solid #6fa3ff;
-        outline-offset:2px;
-        }
-
-        .error-message{
-        color:#ffd6d6;
-        background-color:#8b1e1e;
-        padding:10px;
-        margin-bottom:20px;
-        border-radius:6px;
-        }
-
-        /* BOTÃO AMARELO */
-
-        .btn{
-        width:100%;
-        padding:14px;
-        background-color:#FFCD07;
-        color:black;
-        border:none;
-        font-size:1.1rem;
-        font-weight:600;
-        cursor:pointer;
-        transition:all 0.3s;
-        text-transform:uppercase;
-        letter-spacing:1px;
-        border-radius:10px;
-        }
-
-        .btn:hover{
-        background-color:#e6b800;
-        }
-
-        .brand{
-        text-align:center;
-        margin-top:30px;
-        padding-top:20px;
-        border-top:2px solid #2f5fb8;
-        }
-
-        .brand h2{
-        color:white;
-        font-size:1.8rem;
-        letter-spacing:2px;
-        }
-
-        @media (max-width:768px){
-
-        .container{
-        flex-direction:column;
-        border-width:5px;
-        }
-
-        .welcome-section{
-        padding:30px;
-        border-right:none;
-        border-bottom:4px solid #083D77;
-        border-radius:15px 15px 0 0;
-        }
-
-        .form-section{
-        padding:30px;
-        border-radius:0 0 15px 15px;
-        }
-
-        .tabs{
-        justify-content:center;
-        }
-
-        }
-
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <div class="welcome-section">
-        <h1>Bem-vindo a Pesca</h1>
-        <p>Venha Pescar e Preservar</p>
-
-        <div class="brand">
-            <h2>PORTAL DA PESCA</h2>
+            <ul class="auth-features">
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 17l6-6 4 4 8-8"/><path d="M21 7v5h-5"/>
+                    </svg>
+                    Registre cada captura com fotos, peso e local
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10Z"/><circle cx="12" cy="11" r="2.5"/>
+                    </svg>
+                    Consulte áreas permitidas e de preservação
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 12h8M8 16h5"/>
+                    </svg>
+                    Acompanhe as normativas vigentes
+                </li>
+            </ul>
         </div>
-    </div>
 
-    <div class="form-section">
+        <p class="auth-hero__foot">Projeto acadêmico · dados de demonstração</p>
 
-        <div class="form-container">
+        <svg class="auth-hero__art" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 120c18-26 42-40 74-38 26 1 47 13 62 30-15 17-36 29-62 30-32 2-56-12-74-38Z"/>
+            <path d="M20 120 2 100v40l18-20Z"/>
+            <circle cx="128" cy="108" r="6" fill="currentColor" stroke="none"/>
+            <path d="M60 150c8 14 20 22 34 26M120 150c10 8 22 12 36 12"/>
+        </svg>
+    </section>
 
-            <div class="tabs">
-                <div class="tab active" onclick="showForm('login')">Login</div>
-                <div class="tab" onclick="showForm('register')">Cadastro</div>
+    <section class="auth-panel" id="conteudo">
+        <div class="auth-card">
+
+            <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+                <button type="button" class="auth-tab" role="tab" aria-selected="true"
+                        aria-controls="login-form" data-auth-tab="login"
+                        th:classappend="${erroCadastro != null ? '' : 'is-active'}">Entrar</button>
+                <button type="button" class="auth-tab" role="tab" aria-selected="false"
+                        aria-controls="register-form" data-auth-tab="register"
+                        th:classappend="${erroCadastro != null ? 'is-active' : ''}">Criar conta</button>
             </div>
 
-            <form id="login-form" class="form active" th:action="@{/usuario/login}" method="post">
+            <form id="login-form" data-auth-form="login"
+                  class="auth-form"
+                  th:classappend="${erroCadastro != null ? '' : 'is-active'}"
+                  th:action="@{/usuario/login}" method="post">
 
-                <div th:if="${erroLogin}" class="error-message" th:text="${erroLogin}"></div>
+                <h2 class="auth-form__title">Bem-vindo de volta</h2>
+                <p class="auth-form__sub">Escolha como você quer acessar o portal.</p>
 
-                <div class="access-options" aria-label="Tipo de acesso">
-                    <div class="access-option">
+                <div th:if="${erroLogin}" class="alert alert--danger mb-16" role="alert" th:text="${erroLogin}"></div>
+
+                <fieldset class="segmented">
+                    <legend>Tipo de acesso</legend>
+                    <div class="segmented__option">
                         <input type="radio" id="acesso-pescador" name="tipoAcesso" value="pescador" checked>
-                        <label for="acesso-pescador">Usuário comum<br><small>Painel do pescador</small></label>
+                        <label class="segmented__content" for="acesso-pescador">
+                            <strong>Pescador</strong>
+                            <small>Painel de capturas</small>
+                        </label>
                     </div>
-                    <div class="access-option">
+                    <div class="segmented__option">
                         <input type="radio" id="acesso-admin" name="tipoAcesso" value="admin">
-                        <label for="acesso-admin">Administrador<br><small>Área administrativa</small></label>
+                        <label class="segmented__content" for="acesso-admin">
+                            <strong>Administrador</strong>
+                            <small>Área administrativa</small>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="field">
+                    <label for="login-email">E-mail</label>
+                    <input class="input" type="text" id="login-email" name="email"
+                           autocomplete="username" required>
+                </div>
+
+                <div class="field">
+                    <label for="login-password">Senha</label>
+                    <div class="password-wrap">
+                        <input class="input" type="password" id="login-password" name="senha"
+                               autocomplete="current-password" required>
+                        <button class="password-toggle" type="button" data-password-toggle="login-password"
+                                aria-label="Mostrar senha" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="login-email">E-mail</label>
-                    <input type="text" id="login-email" name="email" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="login-password">Senha</label>
-                    <input type="password" id="login-password" name="senha" required>
-                </div>
-
-                <button type="submit" class="btn">Entrar</button>
-
+                <button type="submit" class="btn btn--primary btn--block">Entrar no portal</button>
             </form>
 
-            <form id="register-form" class="form" th:action="@{/usuario}" method="post">
+            <form id="register-form" data-auth-form="register"
+                  class="auth-form"
+                  th:classappend="${erroCadastro != null ? 'is-active' : ''}"
+                  th:action="@{/usuario}" method="post">
 
-                <div th:if="${erroCadastro}" class="error-message" th:text="${erroCadastro}"></div>
+                <h2 class="auth-form__title">Criar conta de pescador</h2>
+                <p class="auth-form__sub">Leva menos de um minuto.</p>
 
-                <div class="form-group">
-                    <label for="register-name">Nome Completo</label>
-                    <input type="text" id="register-name" name="nome" required>
+                <div th:if="${erroCadastro}" class="alert alert--danger mb-16" role="alert" th:text="${erroCadastro}"></div>
+
+                <div class="field">
+                    <label for="register-name">Nome completo</label>
+                    <input class="input" type="text" id="register-name" name="nome"
+                           autocomplete="name" required>
                 </div>
 
-                <div class="form-group">
+                <div class="field">
                     <label for="register-email">E-mail</label>
-                    <input type="email" id="register-email" name="email" required>
+                    <input class="input" type="email" id="register-email" name="email"
+                           autocomplete="email" required>
                 </div>
 
-                <div class="form-group">
+                <div class="field">
                     <label for="register-password">Senha</label>
-                    <input type="password" id="register-password" name="senha" required>
+                    <div class="password-wrap">
+                        <input class="input" type="password" id="register-password" name="senha"
+                               autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" data-password-toggle="register-password"
+                                aria-label="Mostrar senha" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
-                <div class="form-group">
+                <div class="field">
                     <label for="register-confirm-password">Confirmar senha</label>
-                    <input type="password" id="register-confirm-password" name="confirmarSenha" required>
+                    <div class="password-wrap">
+                        <input class="input" type="password" id="register-confirm-password" name="confirmarSenha"
+                               autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" data-password-toggle="register-confirm-password"
+                                aria-label="Mostrar senha" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="field__hint">Use pelo menos 6 caracteres.</span>
                 </div>
 
-                <button type="submit" class="btn">Criar Conta</button>
-
+                <button type="submit" class="btn btn--primary btn--block">Criar conta</button>
             </form>
 
+            <p class="auth-note">Ao usar o portal você concorda com as normativas de pesca vigentes.</p>
         </div>
-    </div>
+    </section>
 </div>
 
-<script>
-
-    function showForm(formType){
-
-    document.querySelectorAll('.form').forEach(form=>{
-    form.classList.remove('active');
-    });
-
-    document.querySelectorAll('.tab').forEach(tab=>{
-    tab.classList.remove('active');
-    });
-
-    document.getElementById(formType + '-form').classList.add('active');
-
-    event.target.classList.add('active');
-
-    }
-
-    document.getElementById('register-form').addEventListener('submit', function(event){
-        const senha = document.getElementById('register-password').value;
-        const confirmarSenha = document.getElementById('register-confirm-password').value;
-
-        if (senha !== confirmarSenha) {
-            event.preventDefault();
-            document.getElementById('register-confirm-password').setCustomValidity('As senhas não coincidem.');
-            document.getElementById('register-confirm-password').reportValidity();
-        } else {
-            document.getElementById('register-confirm-password').setCustomValidity('');
-        }
-    });
-
-    document.getElementById('register-confirm-password').addEventListener('input', function(){
-        this.setCustomValidity('');
-    });
-
-</script>
-
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

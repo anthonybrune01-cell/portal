@@ -64,7 +64,7 @@ public class UsuarioController {
             if (administrador) {
                 return "redirect:/admin";
             }
-            return "redirect:/painelpescador?nome=" + usuario.getNome();
+            return "redirect:/painelpescador";
         } else {
             redirectAttributes.addFlashAttribute("erroLogin", "E-mail ou senha inválidos.");
             return "redirect:/";
@@ -73,6 +73,25 @@ public class UsuarioController {
 
     }
 
+    @PostMapping("/atualizar")
+    public String atualizar(@ModelAttribute Usuario usuario, RedirectAttributes redirectAttributes) {
+        Usuario logado = telas.getMe();
+        Long id = usuario.getId() != null ? usuario.getId() : (logado != null ? logado.getId() : null);
 
+        if (id == null) {
+            redirectAttributes.addFlashAttribute("message", "Faça login para atualizar o perfil.");
+            return "redirect:/";
+        }
+
+        try {
+            Usuario atualizado = service.update(id, usuario);
+            telas.setMe(atualizado);
+            redirectAttributes.addFlashAttribute("message", "Perfil atualizado com sucesso.");
+        } catch (RuntimeException ex) {
+            redirectAttributes.addFlashAttribute("message", "Não foi possível atualizar: " + ex.getMessage());
+        }
+
+        return "redirect:/perfil";
+    }
 
 }

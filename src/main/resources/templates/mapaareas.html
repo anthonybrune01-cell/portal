@@ -1,106 +1,69 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
-
-<head>
-
-    <meta charset="UTF-8">
-    <title>Mapa de Áreas de Pesca</title>
-
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-
-    <style>
-
-        body{
-        margin:0;
-        font-family:Arial;
-        }
-
-        h1{
-        text-align:center;
-        padding:10px;
-        }
-
-        #map{
-        height:600px;
-        width:100%;
-        }
-
-        .map-controls{
-        display:flex;
-        gap:10px;
-        padding:12px;
-        background:#f4f6fa;
-        }
-
-        .map-controls input,
-        .map-controls button{
-        padding:10px;
-        border:1px solid #999;
-        border-radius:4px;
-        }
-
-        .map-controls input{
-        flex:1;
-        }
-
-        .map-controls button{
-        cursor:pointer;
-        background:#1351B4;
-        color:white;
-        }
-
-        @media (max-width:600px){
-        .map-controls{
-        flex-direction:column;
-        }
-        }
-
-        .legend{
-        position:absolute;
-        bottom:20px;
-        left:20px;
-        background:white;
-        padding:10px;
-        border-radius:5px;
-        box-shadow:0 0 10px rgba(0,0,0,0.2);
-        }
-
-    </style>
-
-</head>
+<head th:replace="~{fragments/layout :: headMap('Mapa de áreas')}"></head>
 
 <body>
 
-<h1>Mapa de Áreas de Pesca</h1>
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<header th:replace="~{fragments/layout :: topbar('mapa')}"></header>
 
-<div id="map"></div>
+<main class="page page--wide" id="conteudo">
 
-<div class="map-controls">
-    <input id="nomePin" type="text" placeholder="Nome do local" maxlength="80">
-    <button id="adicionarPin" type="button" disabled>Adicionar pin</button>
-    <button id="limparPins" type="button">Limpar meus pins</button>
-</div>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Áreas de pesca</p>
+            <h1>Mapa de <em>áreas</em></h1>
+            <p class="lead">Veja áreas permitidas, de preservação e as capturas registradas. Clique no mapa para marcar um ponto seu.</p>
+        </div>
+        <div class="page-head__actions">
+            <a class="btn btn--ghost" th:href="@{/normativas}">Ver normativas</a>
+        </div>
+    </div>
 
-<div class="legend">
-    <b>Legenda</b><br>
-    <span style="color:red">⬤</span> Área proibida<br>
-    <span style="color:green">⬤</span> Área permitida<br>
-    <span style="color:blue">⬤</span> Captura registrada
-</div>
+    <div class="map-shell">
+        <div id="map" class="map-canvas"></div>
+
+        <aside class="map-panel" aria-label="Controles do mapa">
+            <h2>Meus pontos</h2>
+            <p class="muted">Clique no mapa e dê um nome para salvar um pin neste navegador.</p>
+
+            <div class="map-form">
+                <label class="sr-only" for="nomePin">Nome do local</label>
+                <input class="input" id="nomePin" type="text" placeholder="Nome do local" maxlength="80">
+
+                <div class="map-actions">
+                    <button class="btn btn--primary" id="adicionarPin" type="button" disabled>Adicionar pin</button>
+                    <button class="btn btn--ghost" id="limparPins" type="button">Limpar pins</button>
+                </div>
+            </div>
+
+            <div class="legend">
+                <strong>Legenda</strong>
+                <span class="legend__item"><span class="legend__dot legend__dot--forbidden"></span> Área proibida</span>
+                <span class="legend__item"><span class="legend__dot legend__dot--allowed"></span> Área permitida</span>
+                <span class="legend__item"><span class="legend__dot legend__dot--capture"></span> Captura registrada</span>
+            </div>
+        </aside>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script th:inline="javascript">
 
     // cria o mapa
-    var map = L.map('map').setView([-16.6869, -49.2648], 8);
+    var map = L.map('map', { zoomControl: false }).setView([-16.6869, -49.2648], 8);
+
+    // controles de zoom no canto inferior direito para não cobrir o painel
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     // mapa base
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
     }).addTo(map);
-
 
 
     // ======================
@@ -108,20 +71,19 @@
     // ======================
 
     var areaProibida = [
-    [-16.70, -49.30],
-    [-16.65, -49.25],
-    [-16.60, -49.30],
-    [-16.65, -49.35]
+        [-16.70, -49.30],
+        [-16.65, -49.25],
+        [-16.60, -49.30],
+        [-16.65, -49.35]
     ];
 
-    L.polygon(areaProibida,{
-    color:'red',
-    fillColor:'#ff4d4d',
-    fillOpacity:0.5
+    L.polygon(areaProibida, {
+        color: 'red',
+        fillColor: '#ff4d4d',
+        fillOpacity: 0.5
     })
     .addTo(map)
     .bindPopup("🚫 Área de pesca PROIBIDA");
-
 
 
     // ======================
@@ -129,20 +91,19 @@
     // ======================
 
     var areaPermitida = [
-    [-16.80, -49.20],
-    [-16.75, -49.15],
-    [-16.70, -49.20],
-    [-16.75, -49.25]
+        [-16.80, -49.20],
+        [-16.75, -49.15],
+        [-16.70, -49.20],
+        [-16.75, -49.25]
     ];
 
-    L.polygon(areaPermitida,{
-    color:'green',
-    fillColor:'#3cb371',
-    fillOpacity:0.5
+    L.polygon(areaPermitida, {
+        color: 'green',
+        fillColor: '#3cb371',
+        fillOpacity: 0.5
     })
     .addTo(map)
     .bindPopup("✅ Área de pesca PERMITIDA");
-
 
 
     // ======================
@@ -150,78 +111,74 @@
     // ======================
 
     var capturas = [
-    /*[# th:each="captura : ${capturas}" ]*/
-    /*[# th:if="${captura.pescaria != null and captura.pescaria.latitude != 0 and captura.pescaria.longitude != 0}" ]*/
-    {
-    lat:[[${captura.pescaria.latitude}]],
-    lon:[[${captura.pescaria.longitude}]],
-    especie:[[${captura.especie != null ? captura.especie.nomeComum : 'Captura'}]],
-    peso:[[${captura.pesoTotal != null ? captura.pesoTotal + 'kg' : 'Não informado'}]],
-    local:[[${captura.local != null ? captura.local : 'Local não informado'}]]
-    },
-    /*[/]*/
-    /*[/]*/
-    {
-    lat:-16.68,
-    lon:-49.26,
-    especie:"Dourado",
-    peso:"4.5kg"
-    },
-
-    {
-    lat:-16.73,
-    lon:-49.22,
-    especie:"Pintado",
-    peso:"3.2kg"
-    },
-
-    {
-    lat:-16.66,
-    lon:-49.28,
-    especie:"Pacu",
-    peso:"2.1kg"
-    }
+        /*[# th:each="captura : ${capturas}" ]*/
+        /*[# th:if="${captura.pescaria != null and captura.pescaria.latitude != 0 and captura.pescaria.longitude != 0}" ]*/
+        {
+            lat: [[${captura.pescaria.latitude}]],
+            lon: [[${captura.pescaria.longitude}]],
+            especie: [[${captura.especie != null ? captura.especie.nomeComum : 'Captura'}]],
+            peso: [[${captura.pesoTotal != null ? captura.pesoTotal + 'kg' : 'Não informado'}]],
+            local: [[${captura.local != null ? captura.local : 'Local não informado'}]]
+        },
+        /*[/]*/
+        /*[/]*/
+        {
+            lat: -16.68,
+            lon: -49.26,
+            especie: "Dourado",
+            peso: "4.5kg"
+        },
+        {
+            lat: -16.73,
+            lon: -49.22,
+            especie: "Pintado",
+            peso: "3.2kg"
+        },
+        {
+            lat: -16.66,
+            lon: -49.28,
+            especie: "Pacu",
+            peso: "2.1kg"
+        }
     ];
 
-    capturas.forEach(function(c){
-
-    L.marker([c.lat,c.lon])
-    .addTo(map)
-    .bindPopup(
-    "<b>🎣 Captura registrada</b><br>"+
-    "Espécie: "+c.especie+"<br>"+
-    "Peso: "+c.peso+
-    (c.local ? "<br>Local: "+c.local : "")
-    );
-
+    capturas.forEach(function (c) {
+        L.marker([c.lat, c.lon])
+            .addTo(map)
+            .bindPopup(
+                "<b>🎣 Captura registrada</b><br>" +
+                "Espécie: " + c.especie + "<br>" +
+                "Peso: " + c.peso +
+                (c.local ? "<br>Local: " + c.local : "")
+            );
     });
 
     var pinsLocais = JSON.parse(localStorage.getItem('pinsMapa') || '[]');
     var localSelecionado = null;
 
-    function desenharPinLocal(pin){
+    function desenharPinLocal(pin) {
         L.marker([pin.lat, pin.lon])
-        .addTo(map)
-        .bindPopup(
-        "<b>📍 Meu pin</b><br>"+
-        pin.nome+"<br>"+
-        "Coordenadas: "+pin.lat.toFixed(5)+", "+pin.lon.toFixed(5)
-        );
+            .addTo(map)
+            .bindPopup(
+                "<b>📍 Meu pin</b><br>" +
+                pin.nome + "<br>" +
+                "Coordenadas: " + pin.lat.toFixed(5) + ", " + pin.lon.toFixed(5)
+            );
     }
 
     pinsLocais.forEach(desenharPinLocal);
 
-    map.on('click', function(evento){
+    map.on('click', function (evento) {
         localSelecionado = evento.latlng;
         document.getElementById('adicionarPin').disabled = false;
         map.openPopup(
-        "Local selecionado:<br>"+
-        evento.latlng.lat.toFixed(5)+", "+evento.latlng.lng.toFixed(5),
-        evento.latlng
+            "Local selecionado:<br>" +
+            evento.latlng.lat.toFixed(5) + ", " + evento.latlng.lng.toFixed(5),
+            evento.latlng
         );
     });
 
-    document.getElementById('adicionarPin').addEventListener('click', function(){
+    document.getElementById('adicionarPin').addEventListener('click', function () {
         var nome = document.getElementById('nomePin').value.trim();
 
         if (!localSelecionado || !nome) {
@@ -243,7 +200,7 @@
         localSelecionado = null;
     });
 
-    document.getElementById('limparPins').addEventListener('click', function(){
+    document.getElementById('limparPins').addEventListener('click', function () {
         if (pinsLocais.length === 0 || confirm('Remover todos os seus pins deste navegador?')) {
             localStorage.removeItem('pinsMapa');
             window.location.reload();
@@ -252,5 +209,6 @@
 
 </script>
 
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>
