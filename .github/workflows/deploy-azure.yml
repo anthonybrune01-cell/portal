@@ -1,0 +1,102 @@
+name: Deploy Azure
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-azure-master
+  cancel-in-progress: true
+
+env:
+  AZURE_CLIENT_ID: 58d6ba99-95a9-44ec-bd40-ecb951072c32
+  AZURE_TENANT_ID: 8ec0476b-830c-4777-9834-b8d5a7486934
+  AZURE_SUBSCRIPTION_ID: da8d7036-13a0-4358-bb14-b9f5a59f2167
+  ACR_NAME: portalpescariaacr
+  RESOURCE_GROUP: rg-portal-pescaria
+  CONTAINER_APP: portal-pescaria
+  IMAGE_NAME: portal-pescaria
+
+jobs:
+  deploy:
+    name: Build e deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login no Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Definir tag da imagem
+        run: echo "IMAGE_TAG=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+
+      - name: Build da imagem
+        run: |
+          docker build \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -t "$ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG" .
+
+      - name: Push para o ACR
+        run: |
+          az acr login --name "$ACR_NAME"
+          docker tag "$ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG" \
+                     "$ACR_NAME.azurecr.io/$IMAGE_NAME:latest"
+          docker push "$ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG"
+          docker push "$ACR_NAME.azurecr.io/$IMAGE_NAME:latest"
+
+      - name: Atualizar o Container App
+        run: |
+          az containerapp update \
+            --name "$CONTAINER_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "$ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG" \
+            --output none
+
+      - name: Testar a aplicação
+        run: |
+          FQDN=$(az containerapp show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          URL="https://$FQDN"
+          echo "URL=$URL" >> "$GITHUB_ENV"
+
+          CODIGO=000
+          for i in $(seq 1 30); do
+            CODIGO=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$URL/" || true)
+            echo "tentativa $i: HTTP $CODIGO"
+            if [ "$CODIGO" = "200" ]; then
+              break
+            fi
+            sleep 10
+          done
+
+          if [ "$CODIGO" != "200" ]; then
+            echo "::error::A aplicação não respondeu 200 depois do deploy."
+            az containerapp logs show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" --tail 60 || true
+            exit 1
+          fi
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "### Deploy do Portal da Pesca"
+            echo ""
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Imagem: \`$ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG\`"
+            if [ -n "$URL" ]; then echo "- URL: $URL"; fi
+            echo "- Status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
