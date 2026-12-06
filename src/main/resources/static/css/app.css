@@ -1420,6 +1420,7 @@ button, input, select, textarea {
 
 .legend__dot--forbidden { background: #d64545; }
 .legend__dot--allowed { background: #2e8b57; }
+.legend__dot--preserved { background: #e0a800; }
 .legend__dot--capture { background: var(--brand); }
 
 /* ------------------------------------------------------------ Normativas */
@@ -1690,6 +1691,61 @@ button, input, select, textarea {
 .site-footer p + p { margin-top: 3px; font-size: 0.72rem; }
 .site-footer strong { color: var(--navy-900); font-weight: 600; }
 
+/* -------------------------------------------------------- Áreas de pesca */
+
+.topbar__logout { display: inline-flex; }
+.topbar__logout .icon-btn { width: 38px; height: 38px; }
+
+.field-error {
+  margin: -2px 0 0;
+  color: var(--danger);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.area-row__desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+}
+
+.area-editor { display: grid; gap: 12px; }
+
+.area-map {
+  width: 100%;
+  height: 380px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #dfe7ee;
+}
+
+.area-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.area-toolbar__count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.area-toolbar__count strong { color: var(--navy-900); }
+
+.area-hint {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--brand);
+  border-radius: 10px;
+  background: var(--info-bg);
+  color: var(--brand-600);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
 /* ------------------------------------------------------------ Responsive */
 
 @media (max-width: 1120px) {
@@ -1759,6 +1815,7 @@ button, input, select, textarea {
   .brand__text strong { font-size: 1rem; }
 
   .map-canvas { height: 58vh; min-height: 420px; }
+  .area-map { height: 300px; }
   .map-panel {
     position: static;
     width: auto;
@@ -1807,6 +1864,13 @@ button, input, select, textarea {
     letter-spacing: 0.09em;
     text-transform: uppercase;
     text-align: left;
+  }
+  .table--stack td[data-label="Área"] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    text-align: left;
+    padding-bottom: 10px;
   }
   .table--stack td[data-label="Ações"],
   .table--stack td[data-label="#"] { justify-content: flex-start; }

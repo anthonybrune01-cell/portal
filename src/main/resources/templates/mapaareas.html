@@ -16,6 +16,7 @@
             <p class="lead">Veja áreas permitidas, de preservação e as capturas registradas. Clique no mapa para marcar um ponto seu.</p>
         </div>
         <div class="page-head__actions">
+            <a class="btn btn--ghost" th:if="${isAdmin}" th:href="@{/admin/areas}">Gerenciar áreas</a>
             <a class="btn btn--ghost" th:href="@{/normativas}">Ver normativas</a>
         </div>
     </div>
@@ -29,7 +30,10 @@
 
             <div class="map-form">
                 <label class="sr-only" for="nomePin">Nome do local</label>
-                <input class="input" id="nomePin" type="text" placeholder="Nome do local" maxlength="80">
+                <input class="input" id="nomePin" type="text" placeholder="Nome do local" maxlength="80"
+                       aria-describedby="pinErro">
+
+                <p class="field-error" id="pinErro" role="alert" hidden></p>
 
                 <div class="map-actions">
                     <button class="btn btn--primary" id="adicionarPin" type="button" disabled>Adicionar pin</button>
@@ -41,8 +45,13 @@
                 <strong>Legenda</strong>
                 <span class="legend__item"><span class="legend__dot legend__dot--forbidden"></span> Área proibida</span>
                 <span class="legend__item"><span class="legend__dot legend__dot--allowed"></span> Área permitida</span>
+                <span class="legend__item"><span class="legend__dot legend__dot--preserved"></span> Área de preservação</span>
                 <span class="legend__item"><span class="legend__dot legend__dot--capture"></span> Captura registrada</span>
             </div>
+
+            <p class="muted mt-16" th:if="${areasMapa == null or #lists.isEmpty(areasMapa)}">
+                Nenhuma área publicada pelo administrador ainda.
+            </p>
         </aside>
     </div>
 
@@ -65,49 +74,52 @@
         maxZoom: 19
     }).addTo(map);
 
+    function escapar(texto) {
+        return String(texto == null ? '' : texto)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
 
     // ======================
-    // AREA PROIBIDA
+    // ÁREAS CADASTRADAS PELO ADMIN
     // ======================
 
-    var areaProibida = [
-        [-16.70, -49.30],
-        [-16.65, -49.25],
-        [-16.60, -49.30],
-        [-16.65, -49.35]
-    ];
+    var areas = /*[[${areasMapa}]]*/ [];
 
-    L.polygon(areaProibida, {
-        color: 'red',
-        fillColor: '#ff4d4d',
-        fillOpacity: 0.5
-    })
-    .addTo(map)
-    .bindPopup("🚫 Área de pesca PROIBIDA");
+    var estiloPorTipo = {
+        PROIBIDA:    { color: '#c0392b', fillColor: '#e74c3c', fillOpacity: 0.32, weight: 2 },
+        PERMITIDA:   { color: '#1e8449', fillColor: '#2ecc71', fillOpacity: 0.22, weight: 2 },
+        PRESERVACAO: { color: '#b9770e', fillColor: '#f1c40f', fillOpacity: 0.28, weight: 2 }
+    };
 
+    var rotuloPorTipo = {
+        PROIBIDA: '🚫 Área de pesca proibida',
+        PERMITIDA: '✅ Área de pesca permitida',
+        PRESERVACAO: '🌿 Área de preservação'
+    };
 
-    // ======================
-    // AREA PERMITIDA
-    // ======================
+    areas.forEach(function (area) {
+        if (!area.pontos || area.pontos.length < 3) {
+            return;
+        }
 
-    var areaPermitida = [
-        [-16.80, -49.20],
-        [-16.75, -49.15],
-        [-16.70, -49.20],
-        [-16.75, -49.25]
-    ];
+        var estilo = estiloPorTipo[area.tipo] || estiloPorTipo.PERMITIDA;
+        var rotulo = rotuloPorTipo[area.tipo] || 'Área de pesca';
 
-    L.polygon(areaPermitida, {
-        color: 'green',
-        fillColor: '#3cb371',
-        fillOpacity: 0.5
-    })
-    .addTo(map)
-    .bindPopup("✅ Área de pesca PERMITIDA");
-
+        L.polygon(area.pontos, estilo)
+            .addTo(map)
+            .bindPopup(
+                '<b>' + escapar(rotulo) + '</b><br>' +
+                escapar(area.nome) +
+                (area.descricao ? '<br><span>' + escapar(area.descricao) + '</span>' : '')
+            );
+    });
 
     // ======================
-    // CAPTURAS
+    // CAPTURAS REGISTRADAS
     // ======================
 
     var capturas = [
@@ -122,47 +134,48 @@
         },
         /*[/]*/
         /*[/]*/
-        {
-            lat: -16.68,
-            lon: -49.26,
-            especie: "Dourado",
-            peso: "4.5kg"
-        },
-        {
-            lat: -16.73,
-            lon: -49.22,
-            especie: "Pintado",
-            peso: "3.2kg"
-        },
-        {
-            lat: -16.66,
-            lon: -49.28,
-            especie: "Pacu",
-            peso: "2.1kg"
-        }
     ];
 
     capturas.forEach(function (c) {
         L.marker([c.lat, c.lon])
             .addTo(map)
             .bindPopup(
-                "<b>🎣 Captura registrada</b><br>" +
-                "Espécie: " + c.especie + "<br>" +
-                "Peso: " + c.peso +
-                (c.local ? "<br>Local: " + c.local : "")
+                '<b>🎣 Captura registrada</b><br>' +
+                'Espécie: ' + escapar(c.especie) + '<br>' +
+                'Peso: ' + escapar(c.peso) +
+                (c.local ? '<br>Local: ' + escapar(c.local) : '')
             );
     });
 
+    // ======================
+    // MEUS PINS (neste navegador)
+    // ======================
+
     var pinsLocais = JSON.parse(localStorage.getItem('pinsMapa') || '[]');
     var localSelecionado = null;
+    var marcadorTemporario = null;
+
+    var nomeInput = document.getElementById('nomePin');
+    var aviso = document.getElementById('pinErro');
+    var botaoAdicionar = document.getElementById('adicionarPin');
+
+    function mostrarAviso(mensagem) {
+        aviso.textContent = mensagem;
+        aviso.hidden = false;
+    }
+
+    function limparAviso() {
+        aviso.textContent = '';
+        aviso.hidden = true;
+    }
 
     function desenharPinLocal(pin) {
         L.marker([pin.lat, pin.lon])
             .addTo(map)
             .bindPopup(
-                "<b>📍 Meu pin</b><br>" +
-                pin.nome + "<br>" +
-                "Coordenadas: " + pin.lat.toFixed(5) + ", " + pin.lon.toFixed(5)
+                '<b>📍 Meu pin</b><br>' +
+                escapar(pin.nome) + '<br>' +
+                'Coordenadas: ' + pin.lat.toFixed(5) + ', ' + pin.lon.toFixed(5)
             );
     }
 
@@ -170,19 +183,45 @@
 
     map.on('click', function (evento) {
         localSelecionado = evento.latlng;
-        document.getElementById('adicionarPin').disabled = false;
-        map.openPopup(
-            "Local selecionado:<br>" +
-            evento.latlng.lat.toFixed(5) + ", " + evento.latlng.lng.toFixed(5),
-            evento.latlng
-        );
+
+        // move o ponto provisório em vez de empilhar marcadores
+        if (marcadorTemporario) {
+            map.removeLayer(marcadorTemporario);
+        }
+
+        marcadorTemporario = L.circleMarker(evento.latlng, {
+            radius: 8,
+            color: '#0a2a52',
+            weight: 3,
+            fillColor: '#ffc400',
+            fillOpacity: 1
+        }).addTo(map);
+
+        marcadorTemporario.bindTooltip(
+            'Novo ponto selecionado. Dê um nome e clique em "Adicionar pin".',
+            { direction: 'top' }
+        ).openTooltip();
+
+        // aproxima o mapa no ponto escolhido
+        map.flyTo(evento.latlng, Math.max(map.getZoom(), 14), { duration: 0.6 });
+
+        botaoAdicionar.disabled = false;
+        limparAviso();
     });
 
-    document.getElementById('adicionarPin').addEventListener('click', function () {
-        var nome = document.getElementById('nomePin').value.trim();
+    nomeInput.addEventListener('input', limparAviso);
 
-        if (!localSelecionado || !nome) {
-            alert('Clique no mapa e informe o nome do local.');
+    botaoAdicionar.addEventListener('click', function () {
+        var nome = nomeInput.value.trim();
+
+        if (!localSelecionado) {
+            mostrarAviso('Clique no mapa para escolher o local do pin.');
+            return;
+        }
+
+        if (!nome) {
+            mostrarAviso('Dê um nome para o ponto antes de gravar o pin.');
+            nomeInput.focus();
             return;
         }
 
@@ -195,9 +234,17 @@
         pinsLocais.push(pin);
         localStorage.setItem('pinsMapa', JSON.stringify(pinsLocais));
         desenharPinLocal(pin);
-        document.getElementById('nomePin').value = '';
-        document.getElementById('adicionarPin').disabled = true;
+
+        if (marcadorTemporario) {
+            map.removeLayer(marcadorTemporario);
+            marcadorTemporario = null;
+        }
+
+        nomeInput.value = '';
+        botaoAdicionar.disabled = true;
         localSelecionado = null;
+        limparAviso();
+        nomeInput.focus();
     });
 
     document.getElementById('limparPins').addEventListener('click', function () {

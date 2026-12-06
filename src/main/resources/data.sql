@@ -45,3 +45,18 @@ WHERE NOT EXISTS (SELECT 1 FROM especie WHERE nome_comum = 'Cará');
 INSERT INTO especie (nome_comum, nome_cientifico, protegida, tamanho_minimo)
 SELECT 'Piranha', 'Pygocentrus nattereri', false, NULL
 WHERE NOT EXISTS (SELECT 1 FROM especie WHERE nome_comum = 'Piranha');
+
+INSERT INTO areas_pesca (nome, tipo, descricao, coordenadas, ativo, criado_por, data_criacao)
+SELECT 'Reserva do Rio Meia Ponte', 'PROIBIDA', 'Trecho de reprodução monitorado pelo órgão ambiental de Goiás. Pesca proibida o ano todo.',
+       '[[-16.70,-49.30],[-16.65,-49.25],[-16.60,-49.30],[-16.65,-49.35]]', true, 'Sistema', CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM areas_pesca WHERE nome = 'Reserva do Rio Meia Ponte');
+
+INSERT INTO areas_pesca (nome, tipo, descricao, coordenadas, ativo, criado_por, data_criacao)
+SELECT 'Trecho liberado do Ribeirão João Leite', 'PERMITIDA', 'Trecho liberado para pesca de linha e caniço, respeitando o tamanho mínimo das espécies.',
+       '[[-16.80,-49.20],[-16.75,-49.15],[-16.70,-49.20],[-16.75,-49.25]]', true, 'Sistema', CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM areas_pesca WHERE nome = 'Trecho liberado do Ribeirão João Leite');
+
+INSERT INTO areas_pesca (nome, tipo, descricao, coordenadas, ativo, criado_por, data_criacao)
+SELECT 'Berçário do Cerrado', 'PRESERVACAO', 'Área de berçário: pesca proibida e navegação em baixa velocidade.',
+       '[[-16.78,-49.36],[-16.74,-49.34],[-16.75,-49.30],[-16.79,-49.31]]', true, 'Sistema', CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM areas_pesca WHERE nome = 'Berçário do Cerrado');

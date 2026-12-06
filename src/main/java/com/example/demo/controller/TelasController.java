@@ -12,6 +12,8 @@ import com.example.demo.entidade.Captura;
 import com.example.demo.entidade.Usuario;
 import com.example.demo.repository.CapturaRepository;
 import com.example.demo.repository.EspecieRepository;
+import com.example.demo.service.AreaPescaService;
+import com.example.demo.service.SessaoUsuario;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,7 +23,8 @@ public class TelasController {
 
     private final CapturaRepository capturaRepositorio;
     private final EspecieRepository especieRepositorio;
-    private Usuario me;
+    private final AreaPescaService areaPescaService;
+    private final SessaoUsuario sessao;
 
     @GetMapping
     public String home() {
@@ -45,7 +48,7 @@ public class TelasController {
     @GetMapping("/perfil")
     public String perfil(Model model) {
 
-        model.addAttribute("usuario", me);
+        model.addAttribute("usuario", sessao.getUsuario());
 
         return "perfil";
     }
@@ -70,6 +73,7 @@ public class TelasController {
     @GetMapping("/mapa")
     public String mapaAreas(Model model) {
         model.addAttribute("capturas", capturaRepositorio.findAll());
+        model.addAttribute("areasMapa", areaPescaService.paraMapa(areaPescaService.listarAtivas()));
         return "mapaareas";
     }
     @GetMapping("/normativas")
@@ -81,10 +85,10 @@ public class TelasController {
 
 
     public void setMe(Usuario me) {
-        this.me = me;
+        sessao.entrar(me);
     }
 
     public Usuario getMe() {
-        return me;
+        return sessao.getUsuario();
     }
 }

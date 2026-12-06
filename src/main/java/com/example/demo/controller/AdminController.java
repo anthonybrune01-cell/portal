@@ -12,9 +12,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.demo.entidade.AreaPesca;
 import com.example.demo.entidade.Especie;
 import com.example.demo.entidade.Usuario;
 import com.example.demo.repository.EspecieRepository;
+import com.example.demo.service.AreaPescaService;
+import com.example.demo.service.SessaoUsuario;
 import com.example.demo.service.SessionCounterService;
 import com.example.demo.service.UsuarioService;
 
@@ -24,13 +27,19 @@ public class AdminController {
     private final SessionCounterService sessionCounterService;
     private final UsuarioService usuarioService;
     private final EspecieRepository especieRepository;
+    private final AreaPescaService areaPescaService;
+    private final SessaoUsuario sessao;
 
     public AdminController(SessionCounterService sessionCounterService,
                            UsuarioService usuarioService,
-                           EspecieRepository especieRepository) {
+                           EspecieRepository especieRepository,
+                           AreaPescaService areaPescaService,
+                           SessaoUsuario sessao) {
         this.sessionCounterService = sessionCounterService;
         this.usuarioService = usuarioService;
         this.especieRepository = especieRepository;
+        this.areaPescaService = areaPescaService;
+        this.sessao = sessao;
     }
 
     @GetMapping("/admin")
@@ -184,6 +193,105 @@ public class AdminController {
         }
 
         return "redirect:/admin";
+    }
+
+    // --------------------------------------------------------------- Áreas
+
+    @GetMapping("/admin/areas")
+    public String listarAreas(Model model) {
+        List<AreaPesca> areas = areaPescaService.listarTodas();
+
+        model.addAttribute("areas", areas);
+        model.addAttribute("totalAreas", areas.size());
+        model.addAttribute("areasAtivas", areas.stream().filter(AreaPesca::isAtivo).count());
+        model.addAttribute("areasProibidas", areaPescaService.contarPorTipo(areas, AreaPesca.TIPO_PROIBIDA));
+        model.addAttribute("areasPreservacao", areaPescaService.contarPorTipo(areas, AreaPesca.TIPO_PRESERVACAO));
+
+        return "admin-areas";
+    }
+
+    @GetMapping("/admin/areas/nova")
+    public String novaArea(Model model) {
+        AreaPesca area = new AreaPesca();
+        area.setTipo(AreaPesca.TIPO_PERMITIDA);
+        area.setAtivo(true);
+
+        model.addAttribute("area", area);
+        model.addAttribute("modoEdicao", false);
+        model.addAttribute("tipos", AreaPescaService.TIPOS);
+
+        return "admin-area-form";
+    }
+
+    @GetMapping("/admin/areas/{id}/editar")
+    public String editarArea(@PathVariable Long id, Model model) {
+        AreaPesca area = areaPescaService.buscar(id)
+                .orElseThrow(() -> new RuntimeException("Área não encontrada!"));
+
+        model.addAttribute("area", area);
+        model.addAttribute("modoEdicao", true);
+        model.addAttribute("tipos", AreaPescaService.TIPOS);
+
+        return "admin-area-form";
+    }
+
+    @PostMapping("/admin/areas")
+    public String criarArea(@ModelAttribute("area") AreaPesca area,
+                           @RequestParam(name = "ativo", defaultValue = "false") boolean ativo,
+                           Model model,
+                           RedirectAttributes redirectAttributes) {
+        return salvarArea(area, ativo, false, model, redirectAttributes);
+    }
+
+    @PostMapping("/admin/areas/{id}")
+    public String atualizarArea(@PathVariable Long id,
+                               @ModelAttribute("area") AreaPesca area,
+                               @RequestParam(name = "ativo", defaultValue = "false") boolean ativo,
+                               Model model,
+                               RedirectAttributes redirectAttributes) {
+        area.setId(id);
+        return salvarArea(area, ativo, true, model, redirectAttributes);
+    }
+
+    private String salvarArea(AreaPesca area, boolean ativo, boolean modoEdicao,
+                              Model model, RedirectAttributes redirectAttributes) {
+        area.setAtivo(ativo);
+
+        try {
+            String autor = sessao.getUsuario() != null ? sessao.getUsuario().getNome() : "Sistema";
+            areaPescaService.salvar(area, autor);
+            redirectAttributes.addFlashAttribute("message",
+                    modoEdicao ? "Área atualizada com sucesso!" : "Área cadastrada com sucesso!");
+            return "redirect:/admin/areas";
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("area", area);
+            model.addAttribute("modoEdicao", modoEdicao);
+            model.addAttribute("tipos", AreaPescaService.TIPOS);
+            model.addAttribute("erroArea", ex.getMessage());
+            return "admin-area-form";
+        }
+    }
+
+    @PostMapping("/admin/areas/{id}/status")
+    public String alternarStatusArea(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            areaPescaService.alternarStatus(id);
+            redirectAttributes.addFlashAttribute("message", "Status da área atualizado!");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("message", ex.getMessage());
+        }
+        return "redirect:/admin/areas";
+    }
+
+    @PostMapping("/admin/areas/{id}/deletar")
+    public String deletarArea(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            areaPescaService.excluir(id);
+            redirectAttributes.addFlashAttribute("message", "Área excluída com sucesso!");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("message", ex.getMessage());
+        }
+        return "redirect:/admin/areas";
     }
 
     private List<Usuario> buscarUsuarios(String search, String status, String role) {

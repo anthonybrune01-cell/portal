@@ -54,6 +54,10 @@
     <section class="auth-panel" id="conteudo">
         <div class="auth-card">
 
+            <div th:if="${param.acesso != null}" class="alert alert--warning mb-16" role="alert">
+                Acesso restrito: entre com uma conta de administrador para abrir o painel.
+            </div>
+
             <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
                 <button type="button" class="auth-tab" role="tab" aria-selected="true"
                         aria-controls="login-form" data-auth-tab="login"

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: headMap(${modoEdicao ? 'Editar área' : 'Nova área'})}"></head>
+
+<body>
+
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<header th:replace="~{fragments/layout :: topbar('admin')}"></header>
+
+<main class="page" id="conteudo">
+
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Administração · Áreas</p>
+            <h1 th:text="${modoEdicao ? 'Editar área' : 'Nova área'}">Nova área</h1>
+            <p class="lead">Dê um nome, escolha o tipo e desenhe o polígono clicando no mapa. Mínimo de 3 pontos.</p>
+        </div>
+        <div class="page-head__actions">
+            <a class="btn btn--ghost" th:href="@{/admin/areas}">Voltar para áreas</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: adminSubnav('areas')}"></div>
+
+    <div th:if="${erroArea}" class="alert alert--danger mb-16" role="alert" th:text="${erroArea}">Erro</div>
+
+    <form th:action="${modoEdicao} ? @{/admin/areas/{id}(id=${area.id})} : @{/admin/areas}"
+          method="post" class="form-layout">
+
+        <div class="card">
+            <div class="form-section">
+                <div class="form-section__head">
+                    <span class="step">1</span>
+                    <h2>Dados da área</h2>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field field--full">
+                        <label for="areaNome">Nome da área</label>
+                        <input class="input" id="areaNome" name="nome" type="text" maxlength="120" required
+                               placeholder="Ex.: Reserva do Rio Cuiabá" th:value="${area.nome}">
+                    </div>
+
+                    <div class="field">
+                        <label for="areaTipo">Tipo</label>
+                        <select class="select" id="areaTipo" name="tipo" required>
+                            <option th:each="tipo : ${tipos}"
+                                    th:value="${tipo}"
+                                    th:selected="${area.tipo == tipo}"
+                                    th:text="${tipo == 'PROIBIDA' ? 'Proibida' : (tipo == 'PRESERVACAO' ? 'Preservação' : 'Permitida')}">Permitida</option>
+                        </select>
+                    </div>
+
+                    <div class="field field--full">
+                        <label for="areaDescricao">Descrição <span class="muted">(opcional)</span></label>
+                        <textarea class="textarea" id="areaDescricao" name="descricao" rows="3" maxlength="1000"
+                                  placeholder="Regra, órgão responsável ou observação sobre a área"
+                                  th:text="${area.descricao}"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="form-section__head">
+                    <span class="step">2</span>
+                    <h2>Desenho no mapa</h2>
+                </div>
+
+                <div class="area-editor">
+                    <div id="areaMap" class="area-map"
+                         th:attr="data-pontos=${area.coordenadas != null ? area.coordenadas : '[]'}"></div>
+
+                    <div class="area-toolbar">
+                        <button class="btn btn--ghost btn--sm" type="button" id="areaDesfazer" disabled>Desfazer ponto</button>
+                        <button class="btn btn--ghost btn--sm" type="button" id="areaLimpar" disabled>Limpar</button>
+                        <span class="area-toolbar__count">
+                            Pontos: <strong id="areaPontoCount">0</strong>
+                        </span>
+                    </div>
+
+                    <p class="area-hint">
+                        Clique no mapa para adicionar os vértices do polígono. O contorno aparece na ordem dos cliques.
+                        Precisa de pelo menos 3 pontos para salvar.
+                    </p>
+
+                    <input type="hidden" id="coordenadas" name="coordenadas"
+                           th:value="${area.coordenadas != null ? area.coordenadas : '[]'}">
+                </div>
+            </div>
+        </div>
+
+        <aside class="form-aside">
+            <div class="card">
+                <div class="card__header">
+                    <h2>Publicação</h2>
+                </div>
+                <div class="card__body">
+                    <label class="checkbox">
+                        <input type="checkbox" id="areaAtivo" name="ativo" value="true" th:checked="${area.ativo}">
+                        <span>Área ativa no mapa público</span>
+                    </label>
+
+                    <p class="muted mt-16" style="font-size:.78rem">
+                        Desmarcado, a área fica salva mas não aparece para os pescadores.
+                    </p>
+
+                    <div class="btn-row mt-24">
+                        <button class="btn btn--primary" type="submit"
+                                th:text="${modoEdicao ? 'Salvar alterações' : 'Cadastrar área'}">Cadastrar área</button>
+                        <a class="btn btn--ghost" th:href="@{/admin/areas}">Cancelar</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <p class="eyebrow">Regra de acesso</p>
+                <h3>Só o admin define áreas</h3>
+                <p>O pescador pode marcar pins no mapa, mas não cria, edita nem exclui áreas de pesca.</p>
+            </div>
+        </aside>
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:src="@{/js/area-editor.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

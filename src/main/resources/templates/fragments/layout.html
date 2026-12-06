@@ -65,6 +65,16 @@
                 <strong th:text="${me.nome != null ? me.nome : 'Pescador'}">Pescador</strong>
                 <small th:text="${me.role != null ? me.role : 'USER'}">USER</small>
             </span>
+            <form class="topbar__logout" th:action="@{/usuario/logout}" method="post">
+                <button class="icon-btn" type="submit" aria-label="Sair da conta" title="Sair">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/>
+                        <path d="M10 16l-4-4 4-4"/>
+                        <path d="M6 12h9"/>
+                    </svg>
+                </button>
+            </form>
         </div>
         <a th:if="${me == null}" class="btn btn--sm btn--primary" th:href="@{/}">Entrar</a>
     </div>
@@ -73,6 +83,7 @@
 <nav th:fragment="adminSubnav(active)" class="admin-subnav" aria-label="Administração">
     <a th:href="@{/admin}" th:classappend="${active == 'dashboard' ? 'is-active' : ''}">Visão geral</a>
     <a th:href="@{/admin/usuarios}" th:classappend="${active == 'usuarios' ? 'is-active' : ''}">Usuários</a>
+    <a th:href="@{/admin/areas}" th:classappend="${active == 'areas' ? 'is-active' : ''}">Áreas</a>
 </nav>
 
 <div th:fragment="flash" class="flash-stack" aria-live="polite">

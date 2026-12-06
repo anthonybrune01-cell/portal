@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Áreas de pesca')}"></head>
+
+<body>
+
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<header th:replace="~{fragments/layout :: topbar('admin')}"></header>
+
+<main class="page" id="conteudo">
+
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Administração</p>
+            <h1>Áreas de <em>pesca</em></h1>
+            <p class="lead">Defina o que é permitido, proibido ou área de preservação. O mapa público mostra apenas as áreas ativas.</p>
+        </div>
+        <div class="page-head__actions">
+            <a class="btn btn--primary" th:href="@{/admin/areas/nova}">Nova área</a>
+            <a class="btn btn--ghost" th:href="@{/admin}">Voltar ao dashboard</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: adminSubnav('areas')}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="kpi-grid">
+        <div class="stat">
+            <span class="stat__label">Total</span>
+            <div class="stat__value" th:text="${totalAreas}">0</div>
+            <p class="stat__meta">Áreas cadastradas</p>
+        </div>
+        <div class="stat stat--success">
+            <span class="stat__label">Ativas</span>
+            <div class="stat__value" th:text="${areasAtivas}">0</div>
+            <p class="stat__meta">Visíveis no mapa</p>
+        </div>
+        <div class="stat stat--danger">
+            <span class="stat__label">Proibidas</span>
+            <div class="stat__value" th:text="${areasProibidas}">0</div>
+            <p class="stat__meta">Pesca vetada</p>
+        </div>
+        <div class="stat stat--warning">
+            <span class="stat__label">Preservação</span>
+            <div class="stat__value" th:text="${areasPreservacao}">0</div>
+            <p class="stat__meta">Área sensível</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card__header">
+            <div>
+                <h2>Áreas cadastradas</h2>
+                <p class="muted" style="font-size:.8rem">Somente administradores podem criar, editar ou excluir.</p>
+            </div>
+            <a class="btn btn--ghost btn--sm" th:href="@{/mapa}">Ver no mapa</a>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table table--stack">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Área</th>
+                        <th>Tipo</th>
+                        <th>Status</th>
+                        <th>Criada em</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${areas.isEmpty()}">
+                        <td colspan="6" class="table__empty">
+                            Nenhuma área cadastrada ainda. Clique em “Nova área” para definir a primeira.
+                        </td>
+                    </tr>
+                    <tr th:each="area : ${areas}">
+                        <td data-label="#" th:text="${area.id}">1</td>
+                        <td data-label="Área">
+                            <strong th:text="${area.nome}">Nome da área</strong>
+                            <small class="muted area-row__desc"
+                                   th:if="${area.descricao != null and !area.descricao.isBlank()}"
+                                   th:text="${area.descricao}">Descrição</small>
+                        </td>
+                        <td data-label="Tipo">
+                            <span class="badge"
+                                  th:classappend="${area.tipo == 'PROIBIDA' ? 'badge--danger' : (area.tipo == 'PRESERVACAO' ? 'badge--warning' : 'badge--success')}"
+                                  th:text="${area.tipo == 'PROIBIDA' ? 'Proibida' : (area.tipo == 'PRESERVACAO' ? 'Preservação' : 'Permitida')}">Permitida</span>
+                        </td>
+                        <td data-label="Status">
+                            <span class="badge"
+                                  th:classappend="${area.ativo ? 'badge--success' : 'badge--neutral'}"
+                                  th:text="${area.ativo ? 'Ativa' : 'Inativa'}">Ativa</span>
+                        </td>
+                        <td data-label="Criada em"
+                            th:text="${area.dataCriacao != null ? #dates.format(area.dataCriacao, 'dd/MM/yyyy') : '—'}">—</td>
+                        <td data-label="Ações">
+                            <div class="row-actions">
+                                <a class="btn btn--ghost btn--sm" th:href="@{/admin/areas/{id}/editar(id=${area.id})}">Editar</a>
+                                <form th:action="@{/admin/areas/{id}/status(id=${area.id})}" method="post">
+                                    <button class="btn btn--ghost btn--sm" type="submit"
+                                            th:text="${area.ativo ? 'Desativar' : 'Ativar'}">Desativar</button>
+                                </form>
+                                <form th:action="@{/admin/areas/{id}/deletar(id=${area.id})}" method="post"
+                                      data-confirm="Excluir esta área? Essa ação não pode ser desfeita.">
+                                    <button class="btn btn--danger btn--sm" type="submit">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mt-24">
+        <div class="card__header">
+            <h2>Como funciona</h2>
+        </div>
+        <div class="card__body">
+            <ul class="info-list">
+                <li><strong>Permitida</strong> — pesca liberada dentro do polígono (verde no mapa).</li>
+                <li><strong>Proibida</strong> — pesca vetada na área (vermelho no mapa).</li>
+                <li><strong>Preservação</strong> — área sensível, destacada em amarelo.</li>
+                <li>O pescador só marca pins no próprio navegador e <strong>não altera áreas</strong>.</li>
+                <li>Áreas inativas continuam cadastradas, mas não aparecem no mapa público.</li>
+            </ul>
+        </div>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

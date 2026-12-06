@@ -8,8 +8,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.entidade.Usuario;
+import com.example.demo.service.SessaoUsuario;
 import com.example.demo.service.UsuarioService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -17,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping(value = "/usuario")
 public class UsuarioController {
 
-    private final TelasController telas;
+    private final SessaoUsuario sessao;
     private final UsuarioService service;
 
     @PostMapping
@@ -60,7 +63,7 @@ public class UsuarioController {
                 return "redirect:/";
             }
 
-            telas.setMe(usuario);
+            sessao.entrar(usuario);
             if (administrador) {
                 return "redirect:/admin";
             }
@@ -75,7 +78,7 @@ public class UsuarioController {
 
     @PostMapping("/atualizar")
     public String atualizar(@ModelAttribute Usuario usuario, RedirectAttributes redirectAttributes) {
-        Usuario logado = telas.getMe();
+        Usuario logado = sessao.getUsuario();
         Long id = usuario.getId() != null ? usuario.getId() : (logado != null ? logado.getId() : null);
 
         if (id == null) {
@@ -85,13 +88,23 @@ public class UsuarioController {
 
         try {
             Usuario atualizado = service.update(id, usuario);
-            telas.setMe(atualizado);
+            sessao.entrar(atualizado);
             redirectAttributes.addFlashAttribute("message", "Perfil atualizado com sucesso.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("message", "Não foi possível atualizar: " + ex.getMessage());
         }
 
         return "redirect:/perfil";
+    }
+
+    @PostMapping("/logout")
+    public String logout(HttpServletRequest request) {
+        sessao.sair();
+        HttpSession httpSession = request.getSession(false);
+        if (httpSession != null) {
+            httpSession.invalidate();
+        }
+        return "redirect:/";
     }
 
 }
