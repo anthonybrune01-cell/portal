@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Editar peixe')}"></head>
+
+<body>
+
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<header th:replace="~{fragments/layout :: topbar('admin')}"></header>
+
+<main class="page" id="conteudo">
+
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Administração · Peixes</p>
+            <h1>Editar <em>peixe</em></h1>
+            <p class="lead">Atualize os dados e a foto da espécie.</p>
+        </div>
+        <div class="page-head__actions">
+            <a class="btn btn--ghost" th:href="@{/admin}">Voltar</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: adminSubnav('dashboard')}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="edit-grid">
+        <section class="card">
+            <div class="card__header">
+                <h2>Dados do peixe</h2>
+                <span class="badge badge--neutral" th:text="'ID ' + ${especie.id}">ID</span>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/admin/especies/{id}(id=${especie.id})}" method="post">
+                    <div class="field">
+                        <label for="nomeComum">Nome comum</label>
+                        <input class="input" type="text" id="nomeComum" name="nomeComum"
+                               th:value="${especie.nomeComum}" maxlength="120" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="nomeCientifico">Nome científico</label>
+                        <input class="input" type="text" id="nomeCientifico" name="nomeCientifico"
+                               th:value="${especie.nomeCientifico}" maxlength="160">
+                    </div>
+
+                    <label class="checkbox mb-16">
+                        <input type="checkbox" name="protegida" value="true" th:checked="${especie.protegida}">
+                        <span>Espécie protegida</span>
+                    </label>
+
+                    <div class="btn-row mt-24">
+                        <button class="btn btn--primary" type="submit">Salvar alterações</button>
+                        <a class="btn btn--ghost" th:href="@{/admin}">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="form-aside">
+            <section class="card">
+                <div class="card__header">
+                    <h2>Foto da espécie</h2>
+                </div>
+                <div class="card__body">
+                    <div class="preview-fish mb-16">
+                        <img th:src="${especie.fotoDataUri != null ? '/especies/' + especie.id + '/foto' : '/imagens/default-peixe.svg'}"
+                             th:alt="'Foto de ' + ${especie.nomeComum}">
+                    </div>
+                    <form th:action="@{/admin/especies/{id}/foto(id=${especie.id})}"
+                          method="post" enctype="multipart/form-data">
+                        <div class="field">
+                            <label for="foto">Selecionar nova foto</label>
+                            <input class="input" type="file" id="foto" name="foto"
+                                   accept="image/jpeg,image/png" required>
+                            <span class="field__hint">JPG ou PNG, até 2 MB.</span>
+                        </div>
+                        <button class="btn btn--secondary btn--block" type="submit">Atualizar foto</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card__header">
+                    <h2>Excluir peixe</h2>
+                </div>
+                <div class="card__body">
+                    <p class="muted">A exclusão só é permitida quando não há capturas ou regras ambientais vinculadas.</p>
+                    <form class="mt-16" th:action="@{/admin/especies/{id}/deletar(id=${especie.id})}"
+                          method="post" data-confirm="Excluir este peixe? Esta ação não pode ser desfeita.">
+                        <button class="btn btn--danger btn--block" type="submit">Excluir peixe</button>
+                    </form>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

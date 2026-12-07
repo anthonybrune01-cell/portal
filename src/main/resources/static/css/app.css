@@ -1637,7 +1637,7 @@ button, input, select, textarea {
 
 .species-list strong { color: var(--navy-900); font-size: 0.85rem; }
 .species-list small { display: block; color: var(--muted); font-size: 0.73rem; }
-.species-list li { justify-content: space-between; }
+.species-list li { justify-content: space-between; flex-wrap: wrap; }
 
 .species-list__main { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .species-list__image {
@@ -1648,6 +1648,8 @@ button, input, select, textarea {
   object-fit: cover;
   background: var(--sand);
 }
+.species-list__actions { display: flex; align-items: center; gap: 8px; }
+.species-list__actions form { display: inline; }
 
 .edit-grid {
   display: grid;

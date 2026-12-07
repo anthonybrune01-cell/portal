@@ -263,7 +263,15 @@
                                 <small th:if="${especie.nomeCientifico}" th:text="${especie.nomeCientifico}">Nome científico</small>
                             </div>
                         </div>
-                        <span class="badge badge--success" th:if="${especie.protegida}">Protegida</span>
+                        <div class="species-list__actions">
+                            <span class="badge badge--success" th:if="${especie.protegida}">Protegida</span>
+                            <a class="btn btn--ghost btn--sm"
+                               th:href="@{/admin/especies/{id}/editar(id=${especie.id})}">Editar</a>
+                            <form th:action="@{/admin/especies/{id}/deletar(id=${especie.id})}"
+                                  method="post" data-confirm="Excluir este peixe? Capturas e regras vinculadas impedem a exclusão.">
+                                <button class="btn btn--danger btn--sm" type="submit">Excluir</button>
+                            </form>
+                        </div>
                     </li>
                 </ul>
             </div>

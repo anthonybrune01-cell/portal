@@ -1,12 +1,8 @@
 package com.example.demo.controller;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import javax.imageio.ImageIO;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,6 +19,7 @@ import com.example.demo.entidade.Especie;
 import com.example.demo.entidade.Usuario;
 import com.example.demo.repository.EspecieRepository;
 import com.example.demo.service.AreaPescaService;
+import com.example.demo.service.EspecieService;
 import com.example.demo.service.SessaoUsuario;
 import com.example.demo.service.SessionCounterService;
 import com.example.demo.service.UsuarioService;
@@ -33,17 +30,20 @@ public class AdminController {
     private final SessionCounterService sessionCounterService;
     private final UsuarioService usuarioService;
     private final EspecieRepository especieRepository;
+    private final EspecieService especieService;
     private final AreaPescaService areaPescaService;
     private final SessaoUsuario sessao;
 
     public AdminController(SessionCounterService sessionCounterService,
                            UsuarioService usuarioService,
                            EspecieRepository especieRepository,
+                           EspecieService especieService,
                            AreaPescaService areaPescaService,
                            SessaoUsuario sessao) {
         this.sessionCounterService = sessionCounterService;
         this.usuarioService = usuarioService;
         this.especieRepository = especieRepository;
+        this.especieService = especieService;
         this.areaPescaService = areaPescaService;
         this.sessao = sessao;
     }
@@ -127,48 +127,66 @@ public class AdminController {
     public String criarEspecie(@ModelAttribute Especie especie,
                               @RequestParam(value = "foto", required = false) MultipartFile foto,
                               RedirectAttributes redirectAttributes) {
-        if (especie.getNomeComum() == null || especie.getNomeComum().isBlank()) {
-            redirectAttributes.addFlashAttribute("message", "O nome comum do peixe é obrigatório.");
-            return "redirect:/admin";
-        }
-
-        if (foto == null || foto.isEmpty()) {
-            redirectAttributes.addFlashAttribute("message", "Escolha uma foto do peixe para cadastrar.");
-            return "redirect:/admin";
-        }
-
-        if (foto.getSize() > 2L * 1024 * 1024) {
-            redirectAttributes.addFlashAttribute("message", "A foto deve ter no máximo 2 MB.");
-            return "redirect:/admin";
-        }
-
-        String tipo = foto.getContentType();
-        if (!"image/jpeg".equals(tipo) && !"image/png".equals(tipo)) {
-            redirectAttributes.addFlashAttribute("message", "Envie uma foto JPG ou PNG.");
-            return "redirect:/admin";
-        }
-
         try {
-            byte[] bytes = foto.getBytes();
-            boolean jpeg = bytes.length >= 3 && (bytes[0] & 0xff) == 0xff
-                    && (bytes[1] & 0xff) == 0xd8 && (bytes[2] & 0xff) == 0xff;
-            boolean png = bytes.length >= 8 && (bytes[0] & 0xff) == 0x89
-                    && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';
-            if (("image/jpeg".equals(tipo) && !jpeg)
-                    || ("image/png".equals(tipo) && !png)
-                    || ImageIO.read(new ByteArrayInputStream(bytes)) == null) {
-                redirectAttributes.addFlashAttribute("message", "O arquivo escolhido não é uma foto válida.");
-                return "redirect:/admin";
-            }
-            especie.setFotoDataUri("data:" + tipo + ";base64," + Base64.getEncoder().encodeToString(bytes));
+            especieService.criar(especie, foto);
+            redirectAttributes.addFlashAttribute("message", "Peixe cadastrado com sucesso!");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("message", ex.getMessage());
         } catch (IOException ex) {
             redirectAttributes.addFlashAttribute("message", "Não foi possível ler a foto. Tente novamente.");
+        }
+        return "redirect:/admin";
+    }
+
+    @GetMapping("/admin/especies/{id}/editar")
+    public String editarEspecie(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        try {
+            model.addAttribute("especie", especieService.buscar(id));
+            return "admin-especie-form";
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("message", ex.getMessage());
             return "redirect:/admin";
         }
+    }
 
-        especie.setTamanhoMinimo(null);
-        especieRepository.save(especie);
-        redirectAttributes.addFlashAttribute("message", "Peixe cadastrado com sucesso!");
+    @PostMapping("/admin/especies/{id}")
+    public String atualizarEspecie(@PathVariable Long id,
+                                   @RequestParam String nomeComum,
+                                   @RequestParam(required = false) String nomeCientifico,
+                                   @RequestParam(name = "protegida", defaultValue = "false") boolean protegida,
+                                   RedirectAttributes redirectAttributes) {
+        try {
+            especieService.atualizarDados(id, nomeComum, nomeCientifico, protegida);
+            redirectAttributes.addFlashAttribute("message", "Peixe atualizado com sucesso!");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("message", ex.getMessage());
+        }
+        return "redirect:/admin";
+    }
+
+    @PostMapping("/admin/especies/{id}/foto")
+    public String atualizarFotoEspecie(@PathVariable Long id,
+                                       @RequestParam(value = "foto", required = false) MultipartFile foto,
+                                       RedirectAttributes redirectAttributes) {
+        try {
+            especieService.atualizarFoto(id, foto);
+            redirectAttributes.addFlashAttribute("message", "Foto do peixe atualizada com sucesso!");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("message", ex.getMessage());
+        } catch (IOException ex) {
+            redirectAttributes.addFlashAttribute("message", "Não foi possível ler a foto. Tente novamente.");
+        }
+        return "redirect:/admin/especies/" + id + "/editar";
+    }
+
+    @PostMapping("/admin/especies/{id}/deletar")
+    public String deletarEspecie(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            especieService.excluir(id);
+            redirectAttributes.addFlashAttribute("message", "Peixe excluído com sucesso!");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("message", ex.getMessage());
+        }
         return "redirect:/admin";
     }
 
