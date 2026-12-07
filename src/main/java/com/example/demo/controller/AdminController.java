@@ -1,7 +1,12 @@
 package com.example.demo.controller;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import javax.imageio.ImageIO;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.entidade.AreaPesca;
 import com.example.demo.entidade.Especie;
@@ -118,12 +124,49 @@ public class AdminController {
     }
 
     @PostMapping("/admin/especies")
-    public String criarEspecie(@ModelAttribute Especie especie, RedirectAttributes redirectAttributes) {
+    public String criarEspecie(@ModelAttribute Especie especie,
+                              @RequestParam(value = "foto", required = false) MultipartFile foto,
+                              RedirectAttributes redirectAttributes) {
         if (especie.getNomeComum() == null || especie.getNomeComum().isBlank()) {
             redirectAttributes.addFlashAttribute("message", "O nome comum do peixe é obrigatório.");
             return "redirect:/admin";
         }
 
+        if (foto == null || foto.isEmpty()) {
+            redirectAttributes.addFlashAttribute("message", "Escolha uma foto do peixe para cadastrar.");
+            return "redirect:/admin";
+        }
+
+        if (foto.getSize() > 2L * 1024 * 1024) {
+            redirectAttributes.addFlashAttribute("message", "A foto deve ter no máximo 2 MB.");
+            return "redirect:/admin";
+        }
+
+        String tipo = foto.getContentType();
+        if (!"image/jpeg".equals(tipo) && !"image/png".equals(tipo)) {
+            redirectAttributes.addFlashAttribute("message", "Envie uma foto JPG ou PNG.");
+            return "redirect:/admin";
+        }
+
+        try {
+            byte[] bytes = foto.getBytes();
+            boolean jpeg = bytes.length >= 3 && (bytes[0] & 0xff) == 0xff
+                    && (bytes[1] & 0xff) == 0xd8 && (bytes[2] & 0xff) == 0xff;
+            boolean png = bytes.length >= 8 && (bytes[0] & 0xff) == 0x89
+                    && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';
+            if (("image/jpeg".equals(tipo) && !jpeg)
+                    || ("image/png".equals(tipo) && !png)
+                    || ImageIO.read(new ByteArrayInputStream(bytes)) == null) {
+                redirectAttributes.addFlashAttribute("message", "O arquivo escolhido não é uma foto válida.");
+                return "redirect:/admin";
+            }
+            especie.setFotoDataUri("data:" + tipo + ";base64," + Base64.getEncoder().encodeToString(bytes));
+        } catch (IOException ex) {
+            redirectAttributes.addFlashAttribute("message", "Não foi possível ler a foto. Tente novamente.");
+            return "redirect:/admin";
+        }
+
+        especie.setTamanhoMinimo(null);
         especieRepository.save(especie);
         redirectAttributes.addFlashAttribute("message", "Peixe cadastrado com sucesso!");
         return "redirect:/admin";

@@ -38,7 +38,8 @@
                         <option value="" disabled selected>Selecione uma espécie</option>
                         <option th:each="esp : ${especies}"
                                 th:value="${esp.id}"
-                                th:text="${esp.nomeComum}"></option>
+                                th:text="${esp.nomeComum}"
+                                th:data-foto="${esp.fotoDataUri != null ? '/especies/' + esp.id + '/foto' : ''}"></option>
                     </select>
                     <span class="field__hint">A imagem ao lado acompanha a espécie selecionada.</span>
                 </div>
@@ -210,7 +211,8 @@
         const select = document.getElementById("especie");
         const imagem = document.getElementById("imagemPeixe");
 
-        const especieTexto = normalizarTexto(select.options[select.selectedIndex].text);
+        const opcao = select.options[select.selectedIndex];
+        const especieTexto = normalizarTexto(opcao.text);
 
         const imagens = {
             "tilapia": "/imagens/tilapia.jpg.png",
@@ -222,7 +224,7 @@
             "piranha": "/imagens/piranha.svg"
         };
 
-        imagem.src = imagens[especieTexto] || "/imagens/default-peixe.svg";
+        imagem.src = opcao.dataset.foto || imagens[especieTexto] || "/imagens/default-peixe.svg";
     }
 
     function previewFotos(input) {

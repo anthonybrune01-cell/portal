@@ -1,6 +1,7 @@
 package com.example.demo.entidade;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -16,6 +17,9 @@ public class Especie {
     private String nomeCientifico;
     private boolean protegida;
     private Double tamanhoMinimo;
+
+    @Column(columnDefinition = "TEXT")
+    private String fotoDataUri;
 
     public Especie() {
     }

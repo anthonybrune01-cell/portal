@@ -1639,6 +1639,16 @@ button, input, select, textarea {
 .species-list small { display: block; color: var(--muted); font-size: 0.73rem; }
 .species-list li { justify-content: space-between; }
 
+.species-list__main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.species-list__image {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--sand);
+}
+
 .edit-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.65fr);
